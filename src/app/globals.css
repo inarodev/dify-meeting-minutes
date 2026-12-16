@@ -1,1 +1,65 @@
 @import "tailwindcss";
+
+/*
+ * 色と書体。テーマは「AIの下書きに、人が朱を入れて確定する」
+ * - paper：少し黄みのある白（議事録の用紙）、ink：墨に近い文字の色
+ * - pine：操作の色（深い緑）。pine-paleは選択中や薄い塗り
+ * - shu：朱。未定・要確認の印にだけ使う（文字にはshu-deepを使う。白地で読みやすくするため）
+ */
+@theme {
+  --color-paper: #f4f3ee;
+  --color-surface: #ffffff;
+  --color-ink: #1d232b;
+  --color-ink-soft: #545e6a;
+  --color-line: #d8d5cb;
+  --color-line-strong: #b9b5a8;
+  --color-pine: #1e5b52;
+  --color-pine-deep: #164740;
+  --color-pine-pale: #e1ece8;
+  --color-shu: #d0532f;
+  --color-shu-deep: #a63a1b;
+  --color-shu-pale: #fbe9e2;
+  --color-kraft: #ebe5d6;
+
+  --font-sans: var(--font-biz-ud), "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 数字の幅をそろえる（日付や件数を縦に並べたとき読みやすくするため） */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 朱の印（未定・要確認）。角の丸い四角の枠で、はんこのように見せる */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 2px solid var(--color-shu);
+  border-radius: 4px;
+  padding: 0 0.375rem;
+  color: var(--color-shu-deep);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* キーボードで操作したとき、どこにいるかがわかるようにする */
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
