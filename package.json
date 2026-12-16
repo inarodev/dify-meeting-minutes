@@ -9,12 +9,15 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --import ./tests/setup/module-hooks.ts --test \"src/**/*.test.ts\" \"dify/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "test": "node --import ./tests/setup/module-hooks.ts --test \"src/**/*.test.ts\" \"dify/**/*.test.ts\" \"scripts/**/*.test.ts\" \"gas/**/*.test.ts\"",
     "build:dify": "node scripts/build-dify-dsl.ts",
     "testdata:render": "node scripts/testdata/render.ts",
     "dify:run": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/dify-run.ts",
     "testdata:generate": "node --env-file-if-exists=.env.local scripts/testdata/generate.ts",
     "eval": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/run.ts",
+    "build:gas": "node scripts/build-gas.ts",
+    "gas:check": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/gas-check.ts",
+    "gas:push": "npm run build:gas && clasp push --force",
     "eval:rescore": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/rescore.ts"
   },
   "dependencies": {
@@ -24,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@google/clasp": "^3.4.1",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "^19",

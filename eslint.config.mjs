@@ -23,6 +23,11 @@ const eslintConfig = defineConfig([
     files: ["dify/code/*.js"],
     rules: { "@typescript-eslint/no-unused-vars": ["warn", { varsIgnorePattern: "^main$" }] },
   },
+  {
+    // GASは全部のファイルで関数と定数を共有し、doPost・setupなどはGASが呼ぶ。ファイル単体では使われていないように見えるので警告しない
+    files: ["gas/*.js"],
+    rules: { "@typescript-eslint/no-unused-vars": "off" },
+  },
 ]);
 
 export default eslintConfig;
