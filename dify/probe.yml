@@ -1,0 +1,549 @@
+# 議事録・タスク自動化（動作確認用のワークフロー）
+# scripts/build-dify-dsl.tsで生成するファイル。直接編集せず、dify/の元のファイルを直して作り直す
+
+app:
+  description: 会議のファイルから議事録とToDoを作る（ポートフォリオ用の作成例）。いまは動作確認用のワークフロー
+  icon: 📝
+  icon_background: "#E4FBCC"
+  icon_type: emoji
+  use_icon_as_answer_icon: false
+  mode: workflow
+  name: 議事録・タスク自動化
+dependencies: []
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ""
+  default_language: ja-JP
+  description: null
+  icon: 📝
+  icon_background: "#E4FBCC"
+  icon_type: emoji
+  use_icon_as_answer_icon: false
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: 議事録・タスク自動化
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions: [ .JPG, .JPEG, .PNG, .GIF, .WEBP, .SVG ]
+      allowed_file_types: [ image ]
+      allowed_file_upload_methods: [ local_file, remote_url ]
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        knowledge_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        skill_file_size_limit: 50
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods: [ local_file, remote_url ]
+      number_limits: 3
+    opening_statement: ""
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ""
+      voice: ""
+  graph:
+    edges:
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: start
+          targetType: if-else
+        id: start-source-file_kind-target
+        source: start
+        sourceHandle: source
+        target: file_kind
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: llm
+        id: file_kind-audio-transcribe-target
+        source: file_kind
+        sourceHandle: audio
+        target: transcribe
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: http-request
+        id: file_kind-vtt-vtt_fetch-target
+        source: file_kind
+        sourceHandle: vtt
+        target: vtt_fetch
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: document-extractor
+        id: file_kind-vtt-vtt_extract-target
+        source: file_kind
+        sourceHandle: vtt
+        target: vtt_extract
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: http-request
+          targetType: code
+        id: vtt_fetch-source-vtt_clean-target
+        source: vtt_fetch
+        sourceHandle: source
+        target: vtt_clean
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: document-extractor
+        id: file_kind-false-extract-target
+        source: file_kind
+        sourceHandle: "false"
+        target: extract
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: llm
+          targetType: variable-aggregator
+        id: transcribe-source-merge-target
+        source: transcribe
+        sourceHandle: source
+        target: merge
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: code
+          targetType: variable-aggregator
+        id: vtt_clean-source-merge-target
+        source: vtt_clean
+        sourceHandle: source
+        target: merge
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: document-extractor
+          targetType: variable-aggregator
+        id: extract-source-merge-target
+        source: extract
+        sourceHandle: source
+        target: merge
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: variable-aggregator
+          targetType: end
+        id: merge-source-end-target
+        source: merge
+        sourceHandle: source
+        target: end
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: document-extractor
+          targetType: end
+        id: vtt_extract-source-end-target
+        source: vtt_extract
+        sourceHandle: source
+        target: end
+        targetHandle: target
+        type: custom
+        zIndex: 0
+    nodes:
+      - data:
+          type: start
+          title: 開始
+          desc: ""
+          variables:
+            - variable: meeting_file
+              label: 会議のファイル
+              type: file
+              required: true
+              hide: false
+              max_length: 48
+              options: []
+              allowed_file_types: [ audio, document ]
+              allowed_file_extensions: []
+              allowed_file_upload_methods: [ local_file, remote_url ]
+        id: start
+        position:
+          x: 80
+          "y": 400
+        positionAbsolute:
+          x: 80
+          "y": 400
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: if-else
+          title: ファイルの種類
+          desc: ""
+          cases:
+            - case_id: audio
+              id: audio
+              logical_operator: or
+              conditions:
+                - id: 4167cdd0-267e-472a-a718-45cbfc619208
+                  varType: string
+                  variable_selector: [ start, meeting_file, type ]
+                  comparison_operator: in
+                  value: [ audio ]
+            - case_id: vtt
+              id: vtt
+              logical_operator: or
+              conditions:
+                - id: 516d1ece-9b72-434b-a584-29256e1a330f
+                  varType: string
+                  variable_selector: [ start, meeting_file, extension ]
+                  comparison_operator: contains
+                  value: vtt
+        id: file_kind
+        position:
+          x: 400
+          "y": 400
+        positionAbsolute:
+          x: 400
+          "y": 400
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: llm
+          title: 文字起こし
+          desc: ""
+          model:
+            provider: langgenius/gemini/google
+            name: gemini-3.5-flash-lite
+            mode: chat
+            completion_params:
+              thinking_level: Minimal
+          prompt_template:
+            - id: e0a03093-4ef8-4102-afe5-fb83cb94be70
+              role: system
+              text: |-
+                あなたは会議の文字起こしの担当者です。渡された会議の音声を、日本語で正確に書き起こしてください。
+
+                - 話者が変わるたびに改行し、行の先頭に「話者名：」を付ける
+                - 話者名は、会話の中で呼ばれた名前（「石川さん」なら「石川」）から判断する。判断できない人は「話者A」「話者B」のように区別する
+                - 参加者の一覧が渡されたときは、その呼ばれ方に合わせる
+                - 言いよどみ（「えーと」「あのー」）や言い直しも、聞こえたとおりに残す。要約や言い換えはしない
+                - 金額・日付・数字・固有名詞は、聞こえたとおりに書く。聞き取れない部分は「（聞き取れず）」とする
+                - 雑音や音楽は書かない
+                - 書き起こし以外の説明や前置きは書かない
+            - id: 66d36dac-24aa-4978-a447-576f28410744
+              role: user
+              text: "{{#start.meeting_file#}}"
+          context:
+            enabled: false
+            variable_selector: []
+          vision:
+            enabled: false
+          retry_config:
+            retry_enabled: true
+            max_retries: 3
+            retry_interval: 2000
+        id: transcribe
+        position:
+          x: 720
+          "y": 80
+        positionAbsolute:
+          x: 720
+          "y": 80
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: http-request
+          title: vttを読み込む
+          desc: ""
+          method: get
+          url: "{{#start.meeting_file.url#}}"
+          authorization:
+            type: no-auth
+            config: null
+          headers: ""
+          params: ""
+          body:
+            type: none
+            data: []
+          ssl_verify: true
+          timeout:
+            max_connect_timeout: 0
+            max_read_timeout: 0
+            max_write_timeout: 0
+          variables: []
+          retry_config:
+            retry_enabled: true
+            max_retries: 2
+            retry_interval: 500
+          error_strategy: default-value
+          default_value:
+            - key: body
+              type: string
+              value: ""
+            - key: status_code
+              type: number
+              value: 0
+            - key: headers
+              type: object
+              value: "{}"
+        id: vtt_fetch
+        position:
+          x: 720
+          "y": 320
+        positionAbsolute:
+          x: 720
+          "y": 320
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: code
+          title: vttの時刻の行を取り除く
+          desc: ""
+          code_language: javascript
+          code: |
+            // Difyのコードノード「vttの時刻の行を取り除く」（JavaScript）
+            // ZoomやTeamsの字幕ファイル（WebVTT）から、番号・時刻・タグを取り除き、「名前：発言」の行にする。
+            // Difyの文書抽出もvttを読めるが、話者のタグがないZoomの形式では最初の字幕をくり返してしまうため、ここで読む。
+            //   Zoom： 「1」「00:00:01.000 --> 00:00:03.000」「田中: おはようございます」
+            //   Teams：「00:00:01.000 --> 00:00:03.000」「<v 田中>おはようございます</v>」
+
+            const TIMING = /^(\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{3}\s+-->\s+(\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{3}/;
+            const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&nbsp;": " ", "&quot;": '"', "&#39;": "'" };
+
+            function decode(text) {
+              return text.replace(/&(amp|lt|gt|nbsp|quot|#39);/g, (m) => ENTITIES[m]);
+            }
+
+            /** 字幕1つ分の行から、話者と発言を取り出す */
+            function parseCue(lines) {
+              const joined = lines.join(" ");
+              let speaker = "";
+              // Teams：<v 名前>発言</v>（<v.loud 名前>のようにクラスが付くこともある）
+              const voice = joined.match(/<v(?:\.[\w.-]+)?\s+([^>]+)>/);
+              if (voice) speaker = voice[1].trim();
+              // タグ（<v>・<c>・<i>・<00:00:01.000>など）を取り除く
+              let text = decode(joined.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+              // Zoom：「名前: 発言」。名前に「:」を含まない、短い先頭部分だけを話者とみなす
+              if (!speaker) {
+                const zoom = text.match(/^([^:：]{1,30})[:：]\s*(.+)$/);
+                if (zoom) {
+                  speaker = zoom[1].trim();
+                  text = zoom[2].trim();
+                }
+              }
+              return { speaker, text };
+            }
+
+            function main({ body }) {
+              const source = String(body || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+              if (!source.trim()) return { text: "", cue_count: 0, is_vtt: "no" };
+
+              const blocks = source.split(/\n{2,}/);
+              const isVtt = /^WEBVTT/.test(source.trim()) || blocks.some((b) => b.split("\n").some((l) => TIMING.test(l.trim())));
+              const cues = [];
+              for (const block of blocks) {
+                const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+                const at = lines.findIndex((l) => TIMING.test(l));
+                // 時刻の行がないブロック（WEBVTTの見出し、NOTE、STYLE、REGION）は読み飛ばす
+                if (at === -1) continue;
+                const cue = parseCue(lines.slice(at + 1));
+                if (cue.text) cues.push(cue);
+              }
+
+              // 同じ人の続けての発言は1行にまとめる
+              const merged = [];
+              for (const cue of cues) {
+                const last = merged[merged.length - 1];
+                // 日本語の文（。？！で終わる）のあとは空白を入れずにつなぐ
+                if (last && cue.speaker && last.speaker === cue.speaker) last.text += (/[。？！、]$/.test(last.text) ? "" : " ") + cue.text;
+                else merged.push({ speaker: cue.speaker, text: cue.text });
+              }
+              const text = merged.map((c) => (c.speaker ? c.speaker + "：" + c.text : c.text)).join("\n");
+              return { text, cue_count: cues.length, is_vtt: isVtt ? "yes" : "no" };
+            }
+          variables:
+            - variable: body
+              value_selector: [ vtt_fetch, body ]
+              value_type: string
+          outputs:
+            text:
+              type: string
+              children: null
+            cue_count:
+              type: number
+              children: null
+            is_vtt:
+              type: string
+              children: null
+        id: vtt_clean
+        position:
+          x: 1040
+          "y": 320
+        positionAbsolute:
+          x: 1040
+          "y": 320
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: document-extractor
+          title: 文書抽出（vttの比較用）
+          desc: ""
+          variable_selector: [ start, meeting_file ]
+          is_array_file: false
+        id: vtt_extract
+        position:
+          x: 720
+          "y": 560
+        positionAbsolute:
+          x: 720
+          "y": 560
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: document-extractor
+          title: 文書抽出
+          desc: ""
+          variable_selector: [ start, meeting_file ]
+          is_array_file: false
+        id: extract
+        position:
+          x: 720
+          "y": 800
+        positionAbsolute:
+          x: 720
+          "y": 800
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: variable-aggregator
+          title: 本文をまとめる
+          desc: ""
+          output_type: string
+          variables:
+            - [ transcribe, text ]
+            - [ vtt_clean, text ]
+            - [ extract, text ]
+          advanced_settings:
+            group_enabled: false
+            groups: []
+        id: merge
+        position:
+          x: 1360
+          "y": 400
+        positionAbsolute:
+          x: 1360
+          "y": 400
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: end
+          title: 結果
+          desc: ""
+          outputs:
+            - variable: text
+              value_selector: [ merge, output ]
+            - variable: file
+              value_selector: [ start, meeting_file ]
+            - variable: file_type
+              value_selector: [ start, meeting_file, type ]
+            - variable: file_extension
+              value_selector: [ start, meeting_file, extension ]
+            - variable: vtt_status_code
+              value_selector: [ vtt_fetch, status_code ]
+            - variable: vtt_cue_count
+              value_selector: [ vtt_clean, cue_count ]
+            - variable: vtt_extract_text
+              value_selector: [ vtt_extract, text ]
+        id: end
+        position:
+          x: 1680
+          "y": 400
+        positionAbsolute:
+          x: 1680
+          "y": 400
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+    viewport:
+      x: 0
+      "y": 0
+      zoom: 0.6
+  rag_pipeline_variables: []
