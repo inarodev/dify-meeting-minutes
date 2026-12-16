@@ -59,7 +59,8 @@ for (const path of paths) {
   try {
     await runOne(path);
   } catch (error) {
-    console.error(`失敗：${path}\n${(error as Error).message}`);
+    const cause = (error as Error).cause as { code?: string; message?: string } | undefined;
+    console.error(`失敗：${path}\n${(error as Error).message}${cause ? `（${cause.code ?? cause.message}）` : ""}`);
     process.exitCode = 1;
   }
 }

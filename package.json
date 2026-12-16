@@ -12,7 +12,9 @@
     "test": "node --import ./tests/setup/module-hooks.ts --test \"src/**/*.test.ts\" \"dify/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "build:dify": "node scripts/build-dify-dsl.ts",
     "testdata:render": "node scripts/testdata/render.ts",
-    "dify:run": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/dify-run.ts"
+    "dify:run": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/dify-run.ts",
+    "testdata:generate": "node --env-file-if-exists=.env.local scripts/testdata/generate.ts",
+    "eval": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/run.ts"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -3,11 +3,13 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { toYaml } from "../dify/nodes.ts";
 import { buildProbe } from "../dify/probe.ts";
+import { APP_NAME, buildWorkflow } from "../dify/workflow.ts";
 
 const GENERATED = "scripts/build-dify-dsl.tsで生成するファイル。直接編集せず、dify/の元のファイルを直して作り直す";
 
 const files: [string, object, string][] = [
-  ["probe.yml", buildProbe(), "議事録・タスク自動化（動作確認用のワークフロー）"],
+  ["meeting-minutes.yml", buildWorkflow(), `${APP_NAME}（Difyのワークフロー）`],
+  ["probe.yml", buildProbe(), `${APP_NAME}（動作確認用のワークフロー）`],
 ];
 
 for (const [name, dsl, title] of files) {

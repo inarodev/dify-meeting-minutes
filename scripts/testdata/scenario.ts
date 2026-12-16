@@ -65,6 +65,27 @@ export function scenarioIds(): string[] {
     .sort();
 }
 
+const WEEKDAYS = "日月火水木金土";
+
+/**
+ * 台本の「12月16日の水曜日」「1月22日（木）」のような日付と曜日が合っているかを確かめる。
+ * 年は会議の年。会議の月より前の月なら翌年とみなす（12月の会議で「1月22日」なら翌年の1月）
+ */
+export function weekdayProblems(s: Scenario): string[] {
+  const year = Number(s.held_at.slice(0, 4));
+  const heldMonth = Number(s.held_at.slice(5, 7));
+  const problems: string[] = [];
+  const text = s.lines.map((l) => l.text).join("\n") + "\n" + JSON.stringify(s.expected);
+  for (const m of text.matchAll(/(\d{1,2})月(\d{1,2})日(?:の|、|\s|（)?([月火水木金土日])(?:曜|）)/g)) {
+    const month = Number(m[1]);
+    const day = Number(m[2]);
+    const y = month < heldMonth ? year + 1 : year;
+    const actual = WEEKDAYS[new Date(Date.UTC(y, month - 1, day)).getUTCDay()];
+    if (actual !== m[3]) problems.push(`${m[0]}：${y}年${month}月${day}日は${actual}曜日`);
+  }
+  return [...new Set(problems)];
+}
+
 /** 台本と正解データの食い違いを探す。問題がなければ空の配列 */
 export function checkScenario(s: Scenario, people: People): string[] {
   const problems: string[] = [];
@@ -84,5 +105,5 @@ export function checkScenario(s: Scenario, people: People): string[] {
       problems.push(`ToDoの期限が会議より前：${todo.due}（${todo.task}）`);
     }
   }
-  return problems;
+  return [...problems, ...weekdayProblems(s)];
 }

@@ -150,6 +150,39 @@ export function structuredLlm(title: string, model: Model, system: string, user:
   return { ...llm(title, model, system, user), structured_output_enabled: true, structured_output: { schema } };
 }
 
+/**
+ * やり直しても失敗したときに、ワークフローを止めずに決めた答え（デフォルト値）で次へ進ませる。
+ * structuredは、structured_outputの代わりに使うJSON
+ */
+export function withFallback<T extends Data>(node: T, structured: Data): T {
+  return {
+    ...node,
+    error_strategy: "default-value",
+    default_value: [
+      { key: "text", type: "string", value: "" },
+      { key: "structured_output", type: "object", value: JSON.stringify(structured) },
+    ],
+  };
+}
+
+/** JSONスキーマの部品 */
+export const schema = {
+  string: (description: string, options?: readonly string[]) => ({
+    type: "string",
+    description,
+    ...(options ? { enum: [...options] } : {}),
+  }),
+  strings: (description: string) => ({ type: "array", description, items: { type: "string" } }),
+  /** どの項目も必ず返させる（わからない項目は空文字など）。項目がないと、次のノードで参照できないため */
+  object: (properties: Record<string, Data>, description?: string) => ({
+    type: "object",
+    ...(description ? { description } : {}),
+    properties,
+    required: Object.keys(properties),
+    additionalProperties: false,
+  }),
+};
+
 /** 文書抽出（Document Extractor）。ファイルから文字を取り出す */
 export function docExtractor(title: string, selector: Selector) {
   return { type: "document-extractor", title, desc: "", variable_selector: selector, is_array_file: false };
