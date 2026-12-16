@@ -5,7 +5,8 @@ import type { Scenario } from "../testdata/scenario.ts";
 
 /** 対応づけ（番号は1から） */
 export type Pairs = { expected: number; actual: number }[];
-export type Matching = { todo_pairs: Pairs; decision_pairs: Pairs; leaked: number[] };
+// declined：撤回された案を「見送る」と書いた出力の決定事項の番号。正しい記録なので、余計な決定事項にも混入にも数えない
+export type Matching = { todo_pairs: Pairs; decision_pairs: Pairs; leaked: number[]; declined?: number[] };
 
 export type TodoCheck = {
   expected: Scenario["expected"]["todos"][number];
@@ -17,7 +18,8 @@ export type TodoCheck = {
 export type Score = {
   typeOk: boolean;
   todos: { expected: number; actual: number; matched: number; assigneeOk: number; dueOk: number };
-  decisions: { expected: number; actual: number; matched: number; leaked: number };
+  // actual：出力の決定事項の数（撤回された案を「見送る」と書いたもので、正解に対応しないものは除く）
+  decisions: { expected: number; actual: number; matched: number; leaked: number; declined: number };
   todoChecks: TodoCheck[];
   // 正解にないToDo（出力の番号）
   extraTodos: number[];
@@ -45,13 +47,28 @@ export function cleanPairs(pairs: Pairs, expectedCount: number, actualCount: num
   });
 }
 
-const same = (a: string, b: string) => a.replace(/\s/g, "") === b.replace(/\s/g, "");
+const compact = (s: string) => s.replace(/\s/g, "");
 
-export function score(scenario: Scenario, result: MinutesResult, matching: Matching): Score {
+/**
+ * 担当者が合っているか。空白の違いは無視する。
+ * 先方の人（Difyに渡すメンバー表にいない人）は、ワークフローが苗字（呼び方）で出すので、苗字が合っていれば正解にする
+ */
+function sameAssignee(actual: string, expected: string, guests: Map<string, string>): boolean {
+  if (compact(actual) === compact(expected)) return true;
+  const call = guests.get(expected);
+  return !!call && compact(actual) === compact(call);
+}
+
+/** guests：先方の人のフルネーム → 呼び方 */
+export function score(scenario: Scenario, result: MinutesResult, matching: Matching, guests = new Map<string, string>()): Score {
   const exp = scenario.expected;
   const todoPairs = cleanPairs(matching.todo_pairs, exp.todos.length, result.todos.length);
   const decisionPairs = cleanPairs(matching.decision_pairs, exp.decisions.length, result.decisions.length);
   const leaked = [...new Set(matching.leaked)].filter((n) => n >= 1 && n <= exp.not_decisions.length);
+  const pairedDecisions = new Set(decisionPairs.map((p) => p.actual));
+  const declined = [...new Set(matching.declined ?? [])].filter(
+    (n) => n >= 1 && n <= result.decisions.length && !pairedDecisions.has(n),
+  );
 
   const todoChecks = exp.todos.map((expected, i) => {
     const pair = todoPairs.find((p) => p.expected === i + 1);
@@ -59,7 +76,7 @@ export function score(scenario: Scenario, result: MinutesResult, matching: Match
     return {
       expected,
       actual,
-      assigneeOk: !!actual && same(actual.assignee, expected.assignee),
+      assigneeOk: !!actual && sameAssignee(actual.assignee, expected.assignee, guests),
       dueOk: !!actual && actual.due === expected.due,
     };
   });
@@ -76,9 +93,10 @@ export function score(scenario: Scenario, result: MinutesResult, matching: Match
     },
     decisions: {
       expected: exp.decisions.length,
-      actual: result.decisions.length,
+      actual: result.decisions.length - declined.length,
       matched: decisionPairs.length,
       leaked: leaked.length,
+      declined: declined.length,
     },
     todoChecks,
     extraTodos: result.todos.map((_, i) => i + 1).filter((n) => !matchedActual.has(n)),

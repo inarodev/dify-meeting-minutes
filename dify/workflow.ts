@@ -102,12 +102,54 @@ export function buildWorkflow() {
     0.5,
     llm(
       "文字起こし",
-      gemini(WRITE_MODEL),
+      // 考える深さはLow。書き始める前に、声と名前の対応を決めさせるため
+      gemini(WRITE_MODEL, { thinking_level: "Low" }),
       prompt("transcribe.md"),
       "{{#start.meeting_file#}}\n\n参加者の候補（メンバー表）：\n{{#start.members#}}",
     ),
   );
   g.link("file_kind", "transcribe", "audio");
+
+  // 書き起こしの「話者A」などを名前にそろえる。Geminiは音声を書き起こすとき、名乗った人でも記号で書くことが多いため、
+  // 書き起こした文章から「話者A＝遠藤」の対応を判断させ、行の先頭の記号だけをコードで置き換える（発言の中身は変えない）。
+  // 判断に失敗しても、記号のまま続ける
+  g.add(
+    "speaker_names",
+    3,
+    0,
+    withFallback(
+      structuredLlm(
+        "話者名を判断する",
+        gemini(WRITE_MODEL, { thinking_level: "Low" }),
+        prompt("speakers.md"),
+        "メンバー表（社内の人）：\n{{#start.members#}}\n\n書き起こし：\n{{#transcribe.text#}}",
+        schema.object({
+          speakers: {
+            type: "array",
+            description: "記号で書かれた話者ごとの名前",
+            items: schema.object({
+              label: schema.string("書き起こしでの記号（例：話者A）"),
+              name: schema.string("その話者の苗字。判断できなければ空文字"),
+              evidence: schema.string("判断の手がかりになった発言"),
+            }),
+          },
+        }),
+      ),
+      { speakers: [] },
+    ),
+  );
+  g.add(
+    "apply_speakers",
+    4,
+    0,
+    codeNode(
+      "話者名をそろえる",
+      "apply_speakers.js",
+      { raw_text: ["transcribe", "text"], speakers: ["speaker_names", "structured_output", "speakers"] },
+      { speakers: "array[object]", replaced_lines: "number" },
+    ),
+  );
+  g.chain("transcribe", "speaker_names", "apply_speakers");
 
   // vttは文書抽出を使わない（Zoomの形式を読み違えることがあるため）。ファイルのURLから読む
   g.add("vtt_fetch", 2, 2, httpGet("vttを読み込む", "{{#start.meeting_file.url#}}"));
@@ -118,15 +160,15 @@ export function buildWorkflow() {
   g.add("extract", 2, 3.5, docExtractor("テキスト抽出", FILE));
   g.link("file_kind", "extract", "false");
 
-  g.add("merge", 4, 2, aggregator("本文をまとめる", [["transcribe", "text"], ["vtt_clean", "text"], ["extract", "text"]]));
-  g.link("transcribe", "merge");
+  g.add("merge", 5, 2, aggregator("本文をまとめる", [["apply_speakers", "text"], ["vtt_clean", "text"], ["extract", "text"]]));
+  g.link("apply_speakers", "merge");
   g.link("vtt_clean", "merge");
   g.link("extract", "merge");
 
   // 2. 本文を整え、読み取れたかを見る
   g.add(
     "prepare",
-    5,
+    6,
     2,
     codeNode(
       "本文を整える",
@@ -135,16 +177,17 @@ export function buildWorkflow() {
       { char_count: "number" },
     ),
   );
-  g.add("readable", 6, 2, ifElse("読み取れたか", [["ok", [{ selector: ["prepare", "status"], operator: "is", value: "ok" }]]]));
+  g.add("readable", 7, 2, ifElse("読み取れたか", [["ok", [{ selector: ["prepare", "status"], operator: "is", value: "ok" }]]]));
   g.chain("merge", "prepare", "readable");
 
   g.add(
     "end_unreadable",
-    7,
+    8,
     3.5,
+    // 出力の名前は、もう1つの終了ノードと重ねない（Difyのチェックリストで「出力変数の重複」になるため）
     end("終了：読み取れなかった", [
-      ["status", ["prepare", "status"]],
-      ["char_count", ["prepare", "char_count"]],
+      ["read_status", ["prepare", "status"]],
+      ["read_char_count", ["prepare", "char_count"]],
     ]),
   );
   g.link("readable", "end_unreadable", "false");
@@ -152,7 +195,7 @@ export function buildWorkflow() {
   // 3. 会議の種類を判定し、テンプレートを選ぶ。判定に失敗しても「その他」で続ける
   g.add(
     "classify",
-    7,
+    8,
     1.5,
     withFallback(
       structuredLlm(
@@ -171,7 +214,7 @@ export function buildWorkflow() {
   g.link("readable", "classify", "ok");
   g.add(
     "pick_template",
-    8,
+    9,
     1.5,
     codeNode("テンプレートを選ぶ", "pick_template.js", { classified_type: ["classify", "structured_output", "meeting_type"] }),
   );
@@ -180,7 +223,7 @@ export function buildWorkflow() {
   // 4. 議事録とToDoを同時に作る（考える深さはLow。最後に決まった内容や日付を拾うため）
   g.add(
     "minutes",
-    9,
+    10,
     0.75,
     structuredLlm(
       "議事録を作成",
@@ -192,7 +235,7 @@ export function buildWorkflow() {
   );
   g.add(
     "todos",
-    9,
+    10,
     2.5,
     structuredLlm(
       "ToDoを抽出",
@@ -208,7 +251,7 @@ export function buildWorkflow() {
   // 5. まとめて返す
   g.add(
     "assemble",
-    10,
+    11,
     1.5,
     codeNode(
       "議事録をまとめる",
@@ -236,7 +279,7 @@ export function buildWorkflow() {
 
   g.add(
     "end",
-    11,
+    12,
     1.5,
     end("終了：議事録とToDo", [
       ["status", ["assemble", "status"]],

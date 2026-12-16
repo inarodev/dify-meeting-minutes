@@ -37,12 +37,17 @@ export const minutesResultSchema = z.object({
 
 export type MinutesResult = z.infer<typeof minutesResultSchema>;
 
-/** 文字を読み取れなかったとき（画像だけのPDFなど）の結果 */
-export const unreadableResultSchema = z.object({
-  status: z.literal("empty"),
-  char_count: z.number().nullish(),
-});
+/**
+ * 文字を読み取れなかったとき（画像だけのPDFなど）の結果。
+ * 終了ノードが別なので、出力の名前も別（Difyは終了ノードどうしで出力の名前が重なるのを許さない）
+ */
+export const unreadableResultSchema = z
+  .object({
+    read_status: z.literal("empty"),
+    read_char_count: z.number().nullish(),
+  })
+  .transform((r) => ({ status: "empty" as const, charCount: r.read_char_count ?? 0 }));
 
-export const workflowResultSchema = z.discriminatedUnion("status", [minutesResultSchema, unreadableResultSchema]);
+export const workflowResultSchema = z.union([minutesResultSchema, unreadableResultSchema]);
 
 export type WorkflowResult = z.infer<typeof workflowResultSchema>;

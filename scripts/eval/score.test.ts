@@ -39,9 +39,26 @@ describe("採点", () => {
     });
     assert.equal(s.typeOk, true);
     assert.deepEqual(s.todos, { expected: 3, actual: 3, matched: 2, assigneeOk: 2, dueOk: 1 });
-    assert.deepEqual(s.decisions, { expected: 2, actual: 2, matched: 1, leaked: 1 });
+    assert.deepEqual(s.decisions, { expected: 2, actual: 2, matched: 1, leaked: 1, declined: 0 });
     assert.deepEqual(s.extraTodos, [3]);
     assert.equal(s.todoChecks[1]!.actual, undefined);
+  });
+
+  it("撤回された案を「見送る」と書いた決定事項は、余計な決定事項に数えない", () => {
+    const s = score(scenario, result, { todo_pairs: [], decision_pairs: [{ expected: 1, actual: 1 }], leaked: [], declined: [2, 1, 9] });
+    // 2は数えない。1は正解に対応しているので数える。9は範囲外なので無視する
+    assert.deepEqual(s.decisions, { expected: 2, actual: 1, matched: 1, leaked: 0, declined: 1 });
+  });
+
+  it("先方の人は、苗字（呼び方）が合っていれば担当者を正解にする", () => {
+    const guestScenario = {
+      ...scenario,
+      expected: { ...scenario.expected, todos: [{ task: "素材を送る", assignee: "佐々木 由美", due: "未定" }] },
+    } as unknown as Scenario;
+    const out = { ...result, todos: [todo("素材を送る", "佐々木", "未定")] } as unknown as MinutesResult;
+    const matching = { todo_pairs: [{ expected: 1, actual: 1 }], decision_pairs: [], leaked: [] };
+    assert.equal(score(guestScenario, out, matching).todos.assigneeOk, 0);
+    assert.equal(score(guestScenario, out, matching, new Map([["佐々木 由美", "佐々木"]])).todos.assigneeOk, 1);
   });
 
   it("範囲外の番号や、同じ番号を2回使う組は捨てる", () => {

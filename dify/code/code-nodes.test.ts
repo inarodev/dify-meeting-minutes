@@ -8,6 +8,7 @@ const vttClean = loadCodeNode("vtt_clean.js");
 const prepare = loadCodeNode("prepare.js");
 const pickTemplate = loadCodeNode("pick_template.js");
 const assemble = loadCodeNode("assemble.js");
+const applySpeakers = loadCodeNode("apply_speakers.js");
 
 const MEMBERS = "青木 美咲（青木）\n石川 健太（石川）\n上田 直子（上田）";
 
@@ -60,12 +61,70 @@ describe("vttの時刻の行を取り除く", () => {
   });
 });
 
+describe("話者名をそろえる", () => {
+  const raw = [
+    "話者A：本日はありがとうございます。SAMPLE CREATIVEの遠藤です。",
+    "話者A：石川さん、進み具合はどうですか。",
+    "話者B：はい、順調です。",
+    "話者C：上田さんや遠藤さんたちにも聞いてみます。",
+    "話者D：よろしくお願いします。",
+  ].join("\n");
+  const run = (speakers: unknown) => applySpeakers({ raw_text: raw, speakers });
+
+  it("名乗り（その話者自身の発言）と呼びかけ（呼ばれた次の行で答えた）で確かめられた名前だけを使う", () => {
+    const out = run([
+      { label: "話者A", name: "遠藤", evidence: "SAMPLE CREATIVEの遠藤です" },
+      { label: "話者B", name: "石川", evidence: "石川さん、進み具合はどうですか" },
+    ]);
+    assert.equal(
+      out.text,
+      [
+        "遠藤：本日はありがとうございます。SAMPLE CREATIVEの遠藤です。",
+        "遠藤：石川さん、進み具合はどうですか。",
+        "石川：はい、順調です。",
+        "話者C：上田さんや遠藤さんたちにも聞いてみます。",
+        "話者D：よろしくお願いします。",
+      ].join("\n"),
+    );
+    assert.equal(out.replaced_lines, 3);
+    assert.equal(out.rejected, "");
+  });
+
+  it("根拠のない名前・書き起こしにない引用・「さん」付きの自分の発言は却下して、記号のまま残す", () => {
+    const out = run([
+      { label: "話者C", name: "遠藤", evidence: "遠藤さんたちにも聞いてみます" },
+      { label: "話者D", name: "小野", evidence: "小野です" },
+      { label: "話者B", name: "加藤", evidence: "" },
+    ]);
+    assert.equal(out.text, raw);
+    assert.equal(out.rejected, "話者C=遠藤、話者D=小野、話者B=加藤");
+  });
+
+  it("引用の句読点やかぎかっこの違いは無視する", () => {
+    const out = run([{ label: "話者A", name: "遠藤", evidence: "「SAMPLE CREATIVE の遠藤です」" }]);
+    assert.equal(out.replaced_lines, 2);
+  });
+
+  it("名前の判断に失敗した（speakersが空）ときは、元の書き起こしのまま", () => {
+    assert.deepEqual(applySpeakers({ raw_text: "話者A：こんにちは", speakers: null }), {
+      text: "話者A：こんにちは",
+      replaced_lines: 0,
+      rejected: "",
+    });
+  });
+});
+
 describe("本文を整える", () => {
   it("改行と空白を整え、読み取れたかを判定する", () => {
     const out = prepare({ text: "青木：始めます。  \r\n\r\n\r\n\r\n石川：はい。よろしくお願いします。", meeting_date: "2026-12-14" });
     assert.equal(out.transcript, "青木：始めます。\n\n石川：はい。よろしくお願いします。");
     assert.equal(out.status, "ok");
     assert.equal(out.truncated, "no");
+  });
+
+  it("日本語の前後の空白を取り除く（英語の単語の間と、行頭の記号のあとは残す）", () => {
+    const text = "話者A：制作 に 入る 前 の UIUX を 確認 し ます 。\n- 2026年 12月の Web site を 見る";
+    assert.equal(prepare({ text }).transcript, "話者A：制作に入る前のUIUXを確認します。\n- 2026年12月のWeb siteを見る");
   });
 
   it("文字がほとんどない（画像だけのPDFなど）ときはempty", () => {

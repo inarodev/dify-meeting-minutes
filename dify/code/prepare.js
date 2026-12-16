@@ -9,6 +9,11 @@ const MAX_CHARS = 60000; // これより長い本文は切る（Difyのコード
 const HEAD_CHARS = 4000; // 会議の種類の判定に使う冒頭の文字数
 const MIN_CHARS = 20; // これより短ければ「読み取れなかった」とする
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+// 日本語の文字（かな・漢字・句読点・かっこなど）。書き起こしが「制作 に 入る 前」のように
+// 単語ごとに空白を入れて返すことがあるため、日本語の前後の空白を取り除くのに使う
+const JA = "ぁ-んァ-ヶー一-龠々〆〇、。，．！？「」『』（）・：…";
+const SPACE_AFTER_JA = new RegExp("([" + JA + "])[ \u3000]+(?=[" + JA + "A-Za-z0-9])", "g");
+const SPACE_BEFORE_JA = new RegExp("([A-Za-z0-9])[ \u3000]+(?=[" + JA + "])", "g");
 
 /** 日付はUTCの0時のDateで扱う（タイムゾーンで日がずれないようにするため） */
 function utcDate(y, m, d) {
@@ -82,6 +87,8 @@ function main({ text, members, meeting_date, now }) {
   let transcript = String(text || "")
     .replace(/\r\n?/g, "\n")
     .replace(/[​-‍﻿]/g, "")
+    .replace(SPACE_AFTER_JA, "$1")
+    .replace(SPACE_BEFORE_JA, "$1")
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

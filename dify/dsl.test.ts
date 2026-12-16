@@ -134,6 +134,13 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
       }
     });
 
+    it("終了ノードが複数あっても、出力の名前が重ならない（Difyのチェックリストの決まり）", () => {
+      const names = nodes
+        .filter((x) => x.data.type === "end")
+        .flatMap((x) => (x.data.outputs as { variable: string }[]).map((o) => o.variable));
+      assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+    });
+
     it("コードノードの入力と出力の名前が重ならない", () => {
       for (const n of nodes.filter((x) => x.data.type === "code")) {
         const inputs = (n.data.variables as { variable: string }[]).map((v) => v.variable);
@@ -174,6 +181,7 @@ describe("本番のワークフローの中身", () => {
     );
     assert.deepEqual(models, {
       transcribe: "gemini-3.5-flash-lite",
+      speaker_names: "gemini-3.5-flash-lite",
       classify: "gemini-3.1-flash-lite",
       minutes: "gemini-3.5-flash-lite",
       todos: "gemini-3.5-flash-lite",

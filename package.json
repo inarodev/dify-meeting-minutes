@@ -14,7 +14,8 @@
     "testdata:render": "node scripts/testdata/render.ts",
     "dify:run": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/dify-run.ts",
     "testdata:generate": "node --env-file-if-exists=.env.local scripts/testdata/generate.ts",
-    "eval": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/run.ts"
+    "eval": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/run.ts",
+    "eval:rescore": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/rescore.ts"
   },
   "dependencies": {
     "next": "16.5.1",

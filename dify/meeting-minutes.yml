@@ -97,6 +97,30 @@ workflow:
       - data:
           isInIteration: false
           isInLoop: false
+          sourceType: llm
+          targetType: llm
+        id: transcribe-source-speaker_names-target
+        source: transcribe
+        sourceHandle: source
+        target: speaker_names
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: llm
+          targetType: code
+        id: speaker_names-source-apply_speakers-target
+        source: speaker_names
+        sourceHandle: source
+        target: apply_speakers
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
           sourceType: if-else
           targetType: http-request
         id: file_kind-vtt-vtt_fetch-target
@@ -133,10 +157,10 @@ workflow:
       - data:
           isInIteration: false
           isInLoop: false
-          sourceType: llm
+          sourceType: code
           targetType: variable-aggregator
-        id: transcribe-source-merge-target
-        source: transcribe
+        id: apply_speakers-source-merge-target
+        source: apply_speakers
         sourceHandle: source
         target: merge
         targetHandle: target
@@ -378,20 +402,23 @@ workflow:
             name: gemini-3.5-flash-lite
             mode: chat
             completion_params:
-              thinking_level: Minimal
+              thinking_level: Low
           prompt_template:
             - id: e0a03093-4ef8-4102-afe5-fb83cb94be70
               role: system
               text: |-
                 あなたは会議の文字起こしの担当者です。渡された会議の音声を、日本語で正確に書き起こしてください。
 
-                - 話者が変わるたびに改行し、行の先頭に「話者名：」を付ける
-                - 話者名は、会話の中で呼ばれた名前（「石川さん」なら「石川」）から判断する。判断できない人は「話者A」「話者B」のように区別する
-                - 参加者の一覧が渡されたときは、その呼ばれ方に合わせる
+                ## 話者の書き方
+                - 話者が変わるたびに改行し、すべての行の先頭に「話者A：」「話者B：」のような記号を付ける
+                - 声を聞き分け、同じ人には会議の最初から最後まで同じ記号を使う。違う人に同じ記号を使わない
+                - 名乗った人や名前を呼ばれた人でも、記号のままでよい（名前は、このあとの段階で付ける）
+
+                ## 書き方
                 - 言いよどみ（「えーと」「あのー」）や言い直しも、聞こえたとおりに残す。要約や言い換えはしない
-                - 金額・日付・数字・固有名詞は、聞こえたとおりに書く。聞き取れない部分は「（聞き取れず）」とする
+                - 金額・日付・曜日・数字・固有名詞・人の名前は、聞こえたとおりに書く。聞き取れない部分は「（聞き取れず）」とする
                 - 雑音や音楽は書かない
-                - 書き起こし以外の説明や前置きは書かない
+                - 書き起こし以外の説明や前置き、見出しは書かない
             - id: 66d36dac-24aa-4978-a447-576f28410744
               role: user
               text: |-
@@ -415,6 +442,204 @@ workflow:
         positionAbsolute:
           x: 720
           "y": 160
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: llm
+          title: 話者名を判断する
+          desc: ""
+          model:
+            provider: langgenius/gemini/google
+            name: gemini-3.5-flash-lite
+            mode: chat
+            completion_params:
+              thinking_level: Low
+          prompt_template:
+            - id: 6883a712-cf50-40be-a0ec-b740fea44fa5
+              role: system
+              text: |-
+                会議の書き起こしでは、話者が「話者A」「話者B」のような記号で書かれていることがあります。会話の内容から、それぞれの記号の話者が誰かを判断してください。
+
+                ## 手がかり
+                - 自己紹介（例：「SAMPLE CREATIVEの遠藤です」と言った話者→遠藤）
+                - 名前を呼ばれた直後に答えた話者（例：「石川さん、どうですか」の次に答えた話者→石川）
+                - 自分の名前を出した発言（例：「私、石川のほうで」→石川）
+                - 進行役が「〇〇さん、お願いします」と指名した直後に話した話者
+
+                ## 答え方
+                - speakersに、書き起こしに出てくる記号の話者を1人ずつ入れる（「話者A」のような記号でない話者は入れない）
+                - name：その話者の苗字。判断できなければ空文字
+                  - メンバー表にいる人は、その呼ばれ方にする
+                  - メンバー表にいない人（お客さんなど社外の人）も、名乗った苗字や呼ばれた苗字を入れる。名前をメンバー表から選ぶ必要はない（例：「サンプル物産の佐々木です」→佐々木）
+                - 1人の人に2つの記号が付いていることもある（話者Aと話者Cが同じ人など）。その場合は両方に同じ名前を入れる
+                - 推測で名前を当てはめない。手がかりがなければ空文字にする
+                - evidence：判断の手がかりになった発言を、書き起こしから一字一句そのまま抜き出す（名前を含む部分。例：「SAMPLE CREATIVEの遠藤です」「石川さん、どうですか」）。言い換えたり要約したりしない。名乗りならその話者自身の発言、呼びかけならその話者の直前の発言から抜き出す
+            - id: 1745c3c2-30a8-450e-a72d-44474affad55
+              role: user
+              text: |-
+                メンバー表（社内の人）：
+                {{#start.members#}}
+
+                書き起こし：
+                {{#transcribe.text#}}
+          context:
+            enabled: false
+            variable_selector: []
+          vision:
+            enabled: false
+          retry_config:
+            retry_enabled: true
+            max_retries: 3
+            retry_interval: 2000
+          structured_output_enabled: true
+          structured_output:
+            schema:
+              type: object
+              properties:
+                speakers:
+                  type: array
+                  description: 記号で書かれた話者ごとの名前
+                  items:
+                    type: object
+                    properties:
+                      label:
+                        type: string
+                        description: 書き起こしでの記号（例：話者A）
+                      name:
+                        type: string
+                        description: その話者の苗字。判断できなければ空文字
+                      evidence:
+                        type: string
+                        description: 判断の手がかりになった発言
+                    required: [ label, name, evidence ]
+                    additionalProperties: false
+              required: [ speakers ]
+              additionalProperties: false
+          error_strategy: default-value
+          default_value:
+            - key: text
+              type: string
+              value: ""
+            - key: structured_output
+              type: object
+              value: '{"speakers":[]}'
+        id: speaker_names
+        position:
+          x: 1040
+          "y": 80
+        positionAbsolute:
+          x: 1040
+          "y": 80
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          type: code
+          title: 話者名をそろえる
+          desc: ""
+          code_language: javascript
+          code: |
+            // Difyのコードノード「話者名をそろえる」（JavaScript）
+            // 書き起こしの「話者A：」のような記号を、LLMが判断した名前（話者名を判断する）に置き換える。
+            // LLMは根拠なしに名前を当てはめることがあるので、根拠の発言をここで確かめ、確かめられた名前だけを使う。
+            //   名乗り：根拠の発言がその話者自身のもので、名前のあとに「さん」などが付いていない（「SAMPLE CREATIVEの遠藤です」）
+            //   呼びかけ：根拠の発言に「名前さん」があり、その次の行をその話者が話している（「石川さん、どうですか」→次に答えた人）
+            // 確かめられなければ記号のまま残す（間違った名前より、記号のほうが害が少ないため）。
+            // 文章そのものはLLMに書き直させず、行の先頭の記号だけを置き換える（発言の中身を変えないため）
+
+            const LINE = /^\s*([^：:\s]{1,12})\s*[：:]\s?(.*)$/;
+            const HONORIFIC = /^(さん|様|さま|くん|君|氏|部長|課長|マネージャー)/;
+
+            // 照らし合わせるときは、空白・句読点・かぎかっこの違いを無視する（LLMの引用は一字一句そろわないことがあるため）
+            const compact = (s) => String(s || "").replace(/[\s、。，．,.！？!?「」『』（）()…・]/g, "");
+
+            /** 書き起こしを[話者の記号, 発言]の行に分ける（「記号：」で始まらない行は話者なし） */
+            function parseLines(text) {
+              return String(text || "")
+                .split("\n")
+                .map((line) => {
+                  const m = line.match(LINE);
+                  return m ? { speaker: m[1], body: m[2], raw: line } : { speaker: "", body: line, raw: line };
+                });
+            }
+
+            /** 文の中に、敬称の付かない形で名前があるか（名乗り） */
+            function namesSelf(body, name) {
+              const text = compact(body);
+              let at = text.indexOf(name);
+              while (at !== -1) {
+                if (!HONORIFIC.test(text.slice(at + name.length))) return true;
+                at = text.indexOf(name, at + 1);
+              }
+              return false;
+            }
+
+            /** その記号の話者を、その名前だと確かめられるか */
+            function verified(lines, label, name, evidence) {
+              const quote = compact(evidence);
+              if (!quote || quote.indexOf(compact(name)) === -1) return false;
+              for (let i = 0; i < lines.length; i++) {
+                if (compact(lines[i].body).indexOf(quote) === -1) continue;
+                // 名乗り：その話者自身の発言
+                if (lines[i].speaker === label && namesSelf(quote, compact(name))) return true;
+                // 呼びかけ：「名前さん」と呼ばれた次の行を、その話者が話している
+                const next = lines.slice(i + 1).find((l) => l.speaker);
+                if (lines[i].speaker !== label && next && next.speaker === label && quote.indexOf(compact(name) + "さん") !== -1) return true;
+              }
+              return false;
+            }
+
+            // raw_text：書き起こし、speakers：[{label: "話者A", name: "遠藤", evidence: "…"}]（LLMの答えのstructured_output.speakers）
+            function main({ raw_text, speakers }) {
+              const lines = parseLines(raw_text);
+              const map = {};
+              const rejected = [];
+              (Array.isArray(speakers) ? speakers : []).forEach((s) => {
+                const label = String((s && s.label) || "").trim();
+                const name = String((s && s.name) || "").trim();
+                if (!label || !name) return;
+                if (verified(lines, label, name, s.evidence)) map[label] = name;
+                else rejected.push(label + "=" + name);
+              });
+              let replaced = 0;
+              const text = lines
+                .map((l) => {
+                  if (!l.speaker || !Object.prototype.hasOwnProperty.call(map, l.speaker)) return l.raw;
+                  replaced++;
+                  return map[l.speaker] + "：" + l.body;
+                })
+                .join("\n");
+              return { text: text, replaced_lines: replaced, rejected: rejected.join("、") };
+            }
+          variables:
+            - variable: raw_text
+              value_selector: [ transcribe, text ]
+              value_type: string
+            - variable: speakers
+              value_selector: [ speaker_names, structured_output, speakers ]
+              value_type: array[object]
+          outputs:
+            text:
+              type: string
+              children: null
+            replaced_lines:
+              type: number
+              children: null
+            rejected:
+              type: string
+              children: null
+        id: apply_speakers
+        position:
+          x: 1360
+          "y": 80
+        positionAbsolute:
+          x: 1360
+          "y": 80
         sourcePosition: right
         targetPosition: left
         type: custom
@@ -583,7 +808,7 @@ workflow:
           desc: ""
           output_type: string
           variables:
-            - [ transcribe, text ]
+            - [ apply_speakers, text ]
             - [ vtt_clean, text ]
             - [ extract, text ]
           advanced_settings:
@@ -591,10 +816,10 @@ workflow:
             groups: []
         id: merge
         position:
-          x: 1360
+          x: 1680
           "y": 400
         positionAbsolute:
-          x: 1360
+          x: 1680
           "y": 400
         sourcePosition: right
         targetPosition: left
@@ -618,6 +843,11 @@ workflow:
             const HEAD_CHARS = 4000; // 会議の種類の判定に使う冒頭の文字数
             const MIN_CHARS = 20; // これより短ければ「読み取れなかった」とする
             const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+            // 日本語の文字（かな・漢字・句読点・かっこなど）。書き起こしが「制作 に 入る 前」のように
+            // 単語ごとに空白を入れて返すことがあるため、日本語の前後の空白を取り除くのに使う
+            const JA = "ぁ-んァ-ヶー一-龠々〆〇、。，．！？「」『』（）・：…";
+            const SPACE_AFTER_JA = new RegExp("([" + JA + "])[ \u3000]+(?=[" + JA + "A-Za-z0-9])", "g");
+            const SPACE_BEFORE_JA = new RegExp("([A-Za-z0-9])[ \u3000]+(?=[" + JA + "])", "g");
 
             /** 日付はUTCの0時のDateで扱う（タイムゾーンで日がずれないようにするため） */
             function utcDate(y, m, d) {
@@ -691,6 +921,8 @@ workflow:
               let transcript = String(text || "")
                 .replace(/\r\n?/g, "\n")
                 .replace(/[​-‍﻿]/g, "")
+                .replace(SPACE_AFTER_JA, "$1")
+                .replace(SPACE_BEFORE_JA, "$1")
                 .replace(/[ \t]+$/gm, "")
                 .replace(/\n{3,}/g, "\n\n")
                 .trim();
@@ -750,10 +982,10 @@ workflow:
               children: null
         id: prepare
         position:
-          x: 1680
+          x: 2000
           "y": 400
         positionAbsolute:
-          x: 1680
+          x: 2000
           "y": 400
         sourcePosition: right
         targetPosition: left
@@ -776,10 +1008,10 @@ workflow:
                   value: ok
         id: readable
         position:
-          x: 2000
+          x: 2320
           "y": 400
         positionAbsolute:
-          x: 2000
+          x: 2320
           "y": 400
         sourcePosition: right
         targetPosition: left
@@ -791,16 +1023,16 @@ workflow:
           title: 終了：読み取れなかった
           desc: ""
           outputs:
-            - variable: status
+            - variable: read_status
               value_selector: [ prepare, status ]
-            - variable: char_count
+            - variable: read_char_count
               value_selector: [ prepare, char_count ]
         id: end_unreadable
         position:
-          x: 2320
+          x: 2640
           "y": 640
         positionAbsolute:
-          x: 2320
+          x: 2640
           "y": 640
         sourcePosition: right
         targetPosition: left
@@ -876,10 +1108,10 @@ workflow:
               value: '{"meeting_type":"その他","reason":"判定に失敗したため"}'
         id: classify
         position:
-          x: 2320
+          x: 2640
           "y": 320
         positionAbsolute:
-          x: 2320
+          x: 2640
           "y": 320
         sourcePosition: right
         targetPosition: left
@@ -933,10 +1165,10 @@ workflow:
               children: null
         id: pick_template
         position:
-          x: 2640
+          x: 2960
           "y": 320
         positionAbsolute:
-          x: 2640
+          x: 2960
           "y": 320
         sourcePosition: right
         targetPosition: left
@@ -967,7 +1199,9 @@ workflow:
                 - 話の途中で決まったことが変わったときは、最後に決まった内容だけを書く。撤回された案や途中の結論を、決定事項に入れない
                 - 本題から外れた雑談は書かない。ただし、雑談の中で決まった作業や約束は書く
                 - 記録にないことを足さない。推測で決定事項を作らない。はっきり決まっていないことは決定事項に入れず、unresolvedに入れる
-                - 金額・数量・日付は記録のとおりに正確に書く。日付はなるべく「12月18日（金）」の形にする
+                - これからやること（「〜します」「〜しておきます」）を、終わったこと（「〜した」）として書かない
+                - 記録に「話者A」のような名前のない話者がいるときは、自己紹介や呼びかけから誰かを判断して書く
+                - 金額・数量・日付は記録のとおりに正確に書く。日付はなるべく「12月18日（金）」の形にする。年は書かなくてよい。年を書くときは、日付の早見表の基準日より前になる月日（12月の会議で「1月22日」など）を翌年にする
                 - 文は「である」調か体言止めで、敬語は使わない
                 - 人は、メンバー表にいる人は苗字（呼ばれ方）で書く
 
@@ -975,7 +1209,13 @@ workflow:
                 - title：会議名。記録に会議名があればそれを使う。なければ、会議の種類と主な議題から20文字程度で付ける
                 - held_at：記録から読み取れる会議の日時（YYYY-MM-DD HH:MM。時刻がわからなければYYYY-MM-DD）。「今日」などの言い方は、日付の早見表の基準日を使って日付にする。日時が読み取れなければ空文字
                 - participants：発言した人と、参加していると読み取れる人。メンバー表にいる人はフルネーム
-                - decisions：決定事項を1つずつ短い文で。最後に決まった内容だけ。決まったことがなければ空の配列
+                - decisions：この会議で決まった方針・結論を、1項目に1つずつ短い文で。最後に決まった内容だけ。決まったことがなければ空の配列
+                  - 誰かがやる作業（「〜が〜を作成する」「〜までに送る」）はToDoなので、decisionsに入れない
+                  - 1つの項目に2つの決定をまとめない（例：「テーマはA、発表者はB」は2つに分ける。「着手は12月22日、公開は3月1日」も2つに分ける）
+                  - 進み具合の報告（「〜は完了している」）や、前から決まっていたことは入れない
+                  - 「保留」「次回に持ち越し」「改めて協議する」で終わった話は、決まっていないのでdecisionsに入れず、unresolvedに入れる
+                    - 例：「保守プランは1月の打ち合わせで決める」「ルールの改定は年明けに改めて協議する」はunresolved
+                  - 出た案をやめると決めたとき（「〜は見送る」）は、決定事項に入れてよい
                 - unresolved：結論が出ないまま終わった話題、あいまいなまま終わった話題。なければ空の配列
             - id: 189b7dc7-cafb-411d-a7ec-ec9c7f3e20f6
               role: user
@@ -1035,10 +1275,10 @@ workflow:
               additionalProperties: false
         id: minutes
         position:
-          x: 2960
+          x: 3280
           "y": 200
         positionAbsolute:
-          x: 2960
+          x: 3280
           "y": 200
         sourcePosition: right
         targetPosition: left
@@ -1062,20 +1302,34 @@ workflow:
                 あなたは会議の記録から、ToDo（誰かがやることになった作業）を抜き出す担当者です。決めた形（JSON）で返してください。
 
                 ## ToDoにするもの
-                - 「〜しておきます」「〜をお願いします」「〜までに〜する」のように、会議の中で誰かがやることになった作業
-                - 話の途中で、作業の内容・担当者・期限が変わったときは、最後に決まった内容を採る。取り消された作業は入れない
+                - 会議の中で、誰かがやることになった具体的な作業をすべて入れる。次のような言い方を見落とさない
+                  - 頼まれた作業：「〜をお願いします」「〜してもらえますか」→「わかりました」
+                  - 自分から引き受けた作業：「〜しておきます」「〜しますね」「私のほうで〜します」「〜を進めます」
+                  - 条件つきの作業：「〜が決まり次第〜します」「受け取り次第〜します」「確認が取れたら〜しましょう」
+                    - 条件がそろうのを待つ作業も、1つのToDoにする。期限が言われていなければ「未定」
+                    - 1つの発言に、すぐやる作業と、条件がそろってからやる作業があれば、2つに分ける
+                      - 例：「テスト環境に適用して動作確認します。確認が取れたら本番に反映しましょう」→「テスト環境に適用して動作確認する」「動作確認が取れたら本番に反映する」
+                      - 例：「コピーが決まり次第、バナーを作ります」→「キャッチコピーが決まり次第、バナーを制作する」（コピーを決める作業が別にあれば、それも入れる）
+                  - 次の会議までにやること：「〜と相談して、次回の定例で提案します」→「〜と相談のうえ、次回の定例で提案する」
+                  - 担当者が決まらなかった作業：「誰か〜しておいて」「手の空いている人で」
                 - 本題から外れた話の中で決まった作業も入れる
+                - 話の途中で、作業の内容・担当者・期限が変わったときは、最後に決まった内容を採る。取り消された作業は入れない
                 - 同じ作業を2回入れない
-                - 「検討しましょう」で終わった話は、やることが具体的なときだけ入れる
+                - 「検討しましょう」「各自考えておきましょう」で終わり、やることが具体的でない話は入れない
 
                 ## 各項目
                 - task：作業の内容。何をするかがわかるように「〜する」の形で短く書く（例：見積書を作成して先方に送る）
                 - assignee：担当者
+                  - その作業をやる人。作業を頼んだ人や、話を進めている人ではない
+                  - 「遠藤さん、〜してもらえますか」のように名前を呼んで頼み、相手が引き受けた作業は、呼ばれた人を担当者にする（行の先頭の話者の名前より、呼びかけを優先する）
+                  - 記録に「話者A」のような名前のない話者がいるときは、自己紹介や呼びかけ（「石川さん、どうですか」の次に答えた人など）から誰かを判断する
                   - メンバー表にいる人はフルネーム
                   - メンバー表にいない人（お客さんなど）は、会話での呼び方から敬称を外して書く（例：佐々木さん→佐々木）
                   - 誰がやるか決まっていない・はっきりしないときは「未定」。「誰か」「みんなで」「チームで」も「未定」
                 - due：期限（YYYY-MM-DD）
-                  - 「来週の金曜」「月末」などは、日付の早見表を見て日付にする。「今日中」は基準日
+                  - 日付（「12月15日」など）が言われていれば、その日付を使う。「来週の火曜日、12月15日」のように両方あれば日付を優先する
+                  - 「来週の金曜」「月末」など日付がないときは、日付の早見表を見て日付にする。「今日中」「後ほど」は基準日
+                  - 基準日より前になる月日（12月の会議で「1月4日」など）は、翌年の日付にする
                   - 期限が話に出ていないときは「未定」。推測で期限を作らない
                 - due_text：期限について会話で言われたままの言葉（例：来週の金曜まで）。なければ空文字
                 - topic：関連する議題（短く）
@@ -1138,10 +1392,10 @@ workflow:
               additionalProperties: false
         id: todos
         position:
-          x: 2960
+          x: 3280
           "y": 480
         positionAbsolute:
-          x: 2960
+          x: 3280
           "y": 480
         sourcePosition: right
         targetPosition: left
@@ -1358,10 +1612,10 @@ workflow:
               children: null
         id: assemble
         position:
-          x: 3280
+          x: 3600
           "y": 320
         positionAbsolute:
-          x: 3280
+          x: 3600
           "y": 320
         sourcePosition: right
         targetPosition: left
@@ -1405,10 +1659,10 @@ workflow:
               value_selector: [ prepare, transcript ]
         id: end
         position:
-          x: 3600
+          x: 3920
           "y": 320
         positionAbsolute:
-          x: 3600
+          x: 3920
           "y": 320
         sourcePosition: right
         targetPosition: left
