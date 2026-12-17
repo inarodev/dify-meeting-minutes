@@ -159,6 +159,8 @@ describe("本文を整える", () => {
       "- 青木 美咲（呼ばれ方：青木）\n- 石川 健太（呼ばれ方：石川）\n- 上田 直子（呼ばれ方：上田）",
     );
     assert.equal(prepare({ text: "" }).members_text, "（メンバー表なし）");
+    assert.equal(prepare({ text: "" }).glossary_text, "（なし）");
+    assert.equal(prepare({ text: "", glossary: " 株式会社サンプル物産：中村さん \n" }).glossary_text, "株式会社サンプル物産：中村さん");
   });
 
   it("長すぎる本文は切り、判定用の冒頭は4000文字にする", () => {

@@ -9,7 +9,7 @@ type Props = {
   today: string;
   options: Options;
   onOptionsChange: (options: Options) => void;
-  onStart: (file: File, meetingDate: string) => void;
+  onStart: (file: File, meetingDate: string, glossary: string) => void;
   error?: string;
 };
 
@@ -29,8 +29,9 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
   const [problem, setProblem] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [meetingDate, setMeetingDate] = useState(today);
+  const [glossary, setGlossary] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const ids = { file: useId(), date: useId(), help: useId(), error: useId() };
+  const ids = { file: useId(), date: useId(), glossary: useId(), glossaryHelp: useId(), help: useId(), error: useId() };
 
   function choose(next: File | undefined) {
     if (!next) return;
@@ -46,7 +47,7 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
       className="grid gap-8 lg:grid-cols-[1fr_20rem]"
       onSubmit={(e) => {
         e.preventDefault();
-        if (file) onStart(file, meetingDate);
+        if (file) onStart(file, meetingDate, glossary);
       }}
     >
       <div className="space-y-6">
@@ -138,6 +139,25 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
             className="tabular mt-2 w-full rounded-md border border-line-strong px-3 py-2"
           />
           <p className="mt-1 text-sm text-ink-soft">「来週の金曜まで」などの期限は、この日を基準に日付にします</p>
+        </div>
+
+        <div>
+          <label htmlFor={ids.glossary} className="block font-bold">
+            用語・参加者のメモ<span className="ml-2 text-sm font-normal text-ink-soft">任意</span>
+          </label>
+          <textarea
+            id={ids.glossary}
+            rows={3}
+            maxLength={1000}
+            value={glossary}
+            onChange={(e) => setGlossary(e.target.value)}
+            placeholder={"例：株式会社サンプル物産の佐々木さん、中村さん"}
+            aria-describedby={ids.glossaryHelp}
+            className="mt-2 w-full rounded-md border border-line-strong px-3 py-2"
+          />
+          <p id={ids.glossaryHelp} className="mt-1 text-sm text-ink-soft">
+            社外の参加者・社名・製品名を書いておくと、AIが名前を聞き違えにくくなります
+          </p>
         </div>
 
         <fieldset>

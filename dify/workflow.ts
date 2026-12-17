@@ -66,6 +66,9 @@ const CONTEXT = [
   "",
   "メンバー表（社内の人）：",
   "{{#prepare.members_text#}}",
+  "",
+  "用語・参加者のメモ（社外の人・社名・製品名などの正しい書き方）：",
+  "{{#prepare.glossary_text#}}",
 ].join("\n");
 
 export function buildWorkflow() {
@@ -81,6 +84,8 @@ export function buildWorkflow() {
       { variable: "members", label: "メンバー表", type: "paragraph", required: false, max_length: 2000 },
       // 期限の「来週の金曜」などを日付にするときの基準日（YYYY-MM-DD）。空なら今日
       { variable: "meeting_date", label: "会議の日付", type: "text-input", required: false, max_length: 10 },
+      // 社外の参加者・社名・製品名などのメモ。書き起こしで固有名詞を聞き違えないための手がかり
+      { variable: "glossary", label: "用語・参加者のメモ", type: "paragraph", required: false, max_length: 1000 },
     ]),
   );
 
@@ -105,7 +110,7 @@ export function buildWorkflow() {
       // 考える深さはLow。書き始める前に、声と名前の対応を決めさせるため
       gemini(WRITE_MODEL, { thinking_level: "Low" }),
       prompt("transcribe.md"),
-      "{{#start.meeting_file#}}\n\n参加者の候補（メンバー表）：\n{{#start.members#}}",
+      "{{#start.meeting_file#}}\n\n参加者の候補（メンバー表）：\n{{#start.members#}}\n\n用語・参加者のメモ（固有名詞はこの書き方にそろえる）：\n{{#start.glossary#}}",
     ),
   );
   g.link("file_kind", "transcribe", "audio");
@@ -122,7 +127,7 @@ export function buildWorkflow() {
         "話者名を判断する",
         gemini(WRITE_MODEL, { thinking_level: "Low" }),
         prompt("speakers.md"),
-        "メンバー表（社内の人）：\n{{#start.members#}}\n\n書き起こし：\n{{#transcribe.text#}}",
+        "メンバー表（社内の人）：\n{{#start.members#}}\n\n用語・参加者のメモ：\n{{#start.glossary#}}\n\n書き起こし：\n{{#transcribe.text#}}",
         schema.object({
           speakers: {
             type: "array",
@@ -173,7 +178,7 @@ export function buildWorkflow() {
     codeNode(
       "本文を整える",
       "prepare.js",
-      { text: ["merge", "output"], members: ["start", "members"], meeting_date: ["start", "meeting_date"] },
+      { text: ["merge", "output"], members: ["start", "members"], meeting_date: ["start", "meeting_date"], glossary: ["start", "glossary"] },
       { char_count: "number" },
     ),
   );

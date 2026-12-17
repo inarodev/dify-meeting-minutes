@@ -3,6 +3,7 @@
 //   reference_date：期限の「来週の金曜」などを日付にするときの基準日（入力の会議の日。なければ今日）
 //   calendar：基準日から先の日付と曜日の早見表（LLMは日付の計算を間違えやすいため、表を渡す）
 //   members_text：メンバー表（名前と呼ばれ方）
+//   glossary_text：用語・参加者のメモ（社外の人・社名など。固有名詞の書き方をそろえるのに使う）
 // nowはテストで「今日」を決めるための入力（Difyでは渡さない）
 
 const MAX_CHARS = 60000; // これより長い本文は切る（Difyのコードノードが返せる文字数の上限に余裕を持たせる）
@@ -83,7 +84,7 @@ function parseMembers(text) {
   return members;
 }
 
-function main({ text, members, meeting_date, now }) {
+function main({ text, members, meeting_date, glossary, now }) {
   let transcript = String(text || "")
     .replace(/\r\n?/g, "\n")
     .replace(/[​-‍﻿]/g, "")
@@ -106,6 +107,7 @@ function main({ text, members, meeting_date, now }) {
     head: transcript.slice(0, HEAD_CHARS),
     reference_date: iso(ref),
     calendar: calendar(ref),
+    glossary_text: String(glossary || "").trim().slice(0, 1000) || "（なし）",
     members_text: list.length
       ? list.map((p) => "- " + p.name + "（呼ばれ方：" + p.call + "）").join("\n")
       : "（メンバー表なし）",

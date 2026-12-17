@@ -32,6 +32,7 @@ await shot("01-upload");
 
 await page.getByLabel("ファイルを選ぶ").setInputFiles(FILE);
 await page.getByLabel("会議の日付").fill(MEETING_DATE);
+await page.getByLabel("用語・参加者のメモ").fill("株式会社サンプル物産の佐々木さん、中村さん");
 await page.getByLabel("Googleカレンダーに期限を登録する").uncheck();
 await page.getByLabel("担当者にメールで通知する").uncheck();
 await pause(1200);

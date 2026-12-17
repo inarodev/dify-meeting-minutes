@@ -346,6 +346,16 @@ workflow:
               allowed_file_types: []
               allowed_file_extensions: []
               allowed_file_upload_methods: []
+            - variable: glossary
+              label: 用語・参加者のメモ
+              type: paragraph
+              required: false
+              hide: false
+              max_length: 1000
+              options: []
+              allowed_file_types: []
+              allowed_file_extensions: []
+              allowed_file_upload_methods: []
         id: start
         position:
           x: 80
@@ -416,7 +426,7 @@ workflow:
 
                 ## 書き方
                 - 言いよどみ（「えーと」「あのー」）や言い直しも、聞こえたとおりに残す。要約や言い換えはしない
-                - 金額・日付・曜日・数字・固有名詞・人の名前は、聞こえたとおりに書く。聞き取れない部分は「（聞き取れず）」とする
+                - 金額・日付・曜日・数字・固有名詞・人の名前は、聞こえたとおりに書く。人の名前・社名・製品名が「用語・参加者のメモ」やメンバー表にあれば、その書き方にそろえる（ローマ字やカタカナにしない）。聞き取れない部分は「（聞き取れず）」とする
                 - 雑音や音楽は書かない
                 - 書き起こし以外の説明や前置き、見出しは書かない
             - id: 66d36dac-24aa-4978-a447-576f28410744
@@ -426,6 +436,9 @@ workflow:
 
                 参加者の候補（メンバー表）：
                 {{#start.members#}}
+
+                用語・参加者のメモ（固有名詞はこの書き方にそろえる）：
+                {{#start.glossary#}}
           context:
             enabled: false
             variable_selector: []
@@ -482,6 +495,9 @@ workflow:
               text: |-
                 メンバー表（社内の人）：
                 {{#start.members#}}
+
+                用語・参加者のメモ：
+                {{#start.glossary#}}
 
                 書き起こし：
                 {{#transcribe.text#}}
@@ -837,6 +853,7 @@ workflow:
             //   reference_date：期限の「来週の金曜」などを日付にするときの基準日（入力の会議の日。なければ今日）
             //   calendar：基準日から先の日付と曜日の早見表（LLMは日付の計算を間違えやすいため、表を渡す）
             //   members_text：メンバー表（名前と呼ばれ方）
+            //   glossary_text：用語・参加者のメモ（社外の人・社名など。固有名詞の書き方をそろえるのに使う）
             // nowはテストで「今日」を決めるための入力（Difyでは渡さない）
 
             const MAX_CHARS = 60000; // これより長い本文は切る（Difyのコードノードが返せる文字数の上限に余裕を持たせる）
@@ -917,7 +934,7 @@ workflow:
               return members;
             }
 
-            function main({ text, members, meeting_date, now }) {
+            function main({ text, members, meeting_date, glossary, now }) {
               let transcript = String(text || "")
                 .replace(/\r\n?/g, "\n")
                 .replace(/[​-‍﻿]/g, "")
@@ -940,6 +957,7 @@ workflow:
                 head: transcript.slice(0, HEAD_CHARS),
                 reference_date: iso(ref),
                 calendar: calendar(ref),
+                glossary_text: String(glossary || "").trim().slice(0, 1000) || "（なし）",
                 members_text: list.length
                   ? list.map((p) => "- " + p.name + "（呼ばれ方：" + p.call + "）").join("\n")
                   : "（メンバー表なし）",
@@ -954,6 +972,9 @@ workflow:
               value_type: string
             - variable: meeting_date
               value_selector: [ start, meeting_date ]
+              value_type: string
+            - variable: glossary
+              value_selector: [ start, glossary ]
               value_type: string
           outputs:
             transcript:
@@ -975,6 +996,9 @@ workflow:
               type: string
               children: null
             calendar:
+              type: string
+              children: null
+            glossary_text:
               type: string
               children: null
             members_text:
@@ -1204,6 +1228,7 @@ workflow:
                 - 金額・数量・日付は記録のとおりに正確に書く。日付はなるべく「12月18日（金）」の形にする。年は書かなくてよい。年を書くときは、日付の早見表の基準日より前になる月日（12月の会議で「1月22日」など）を翌年にする
                 - 文は「である」調か体言止めで、敬語は使わない
                 - 人は、メンバー表にいる人は苗字（呼ばれ方）で書く
+                - 社外の人・社名・製品名は、「用語・参加者のメモ」の書き方にそろえる（記録の聞き違いと思われる書き方は、メモの書き方に直す）
 
                 ## 各項目
                 - title：会議名。記録に会議名があればそれを使う。なければ、会議の種類と主な議題から20文字程度で付ける
@@ -1227,6 +1252,9 @@ workflow:
 
                 メンバー表（社内の人）：
                 {{#prepare.members_text#}}
+
+                用語・参加者のメモ（社外の人・社名・製品名などの正しい書き方）：
+                {{#prepare.glossary_text#}}
 
                 テンプレート：
                 {{#pick_template.template#}}
@@ -1324,7 +1352,7 @@ workflow:
                   - 「遠藤さん、〜してもらえますか」のように名前を呼んで頼み、相手が引き受けた作業は、呼ばれた人を担当者にする（行の先頭の話者の名前より、呼びかけを優先する）
                   - 記録に「話者A」のような名前のない話者がいるときは、自己紹介や呼びかけ（「石川さん、どうですか」の次に答えた人など）から誰かを判断する
                   - メンバー表にいる人はフルネーム
-                  - メンバー表にいない人（お客さんなど）は、会話での呼び方から敬称を外して書く（例：佐々木さん→佐々木）
+                  - メンバー表にいない人（お客さんなど）は、会話での呼び方から敬称を外して書く（例：佐々木さん→佐々木）。「用語・参加者のメモ」に名前があれば、その書き方にそろえる
                   - 誰がやるか決まっていない・はっきりしないときは「未定」。「誰か」「みんなで」「チームで」も「未定」
                 - due：期限（YYYY-MM-DD）
                   - 日付（「12月15日」など）が言われていれば、その日付を使う。「来週の火曜日、12月15日」のように両方あれば日付を優先する
@@ -1344,6 +1372,9 @@ workflow:
 
                 メンバー表（社内の人）：
                 {{#prepare.members_text#}}
+
+                用語・参加者のメモ（社外の人・社名・製品名などの正しい書き方）：
+                {{#prepare.glossary_text#}}
 
                 会議の記録：
                 {{#prepare.transcript#}}

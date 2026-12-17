@@ -14,7 +14,7 @@ export type RunInfo = {
   retries: string[];
 };
 
-type Inputs = { members: string; meetingDate: string };
+type Inputs = { members: string; meetingDate: string; glossary?: string };
 
 export async function runMinutes(cfg: DifyConfig, path: string, inputs: Inputs, user: string): Promise<RunInfo> {
   const name = basename(path);
@@ -27,6 +27,7 @@ export async function runMinutes(cfg: DifyConfig, path: string, inputs: Inputs, 
     meeting_file: fileInput(uploaded, name),
     members: inputs.members,
     meeting_date: inputs.meetingDate,
+    glossary: inputs.glossary ?? "",
   };
   for await (const ev of runWorkflow(cfg, workflowInputs, user)) {
     const d = ev.data ?? {};

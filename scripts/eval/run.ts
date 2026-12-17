@@ -45,6 +45,12 @@ const cfg = difyConfigFromEnv();
 const people = loadPeople();
 const members = membersForDify(people.members);
 const guests = new Map(people.guests.map((g) => [g.name, g.call]));
+// 用語・参加者のメモ：画面で人が書くのと同じ程度の内容（自社名と、その会議に出ている社外の人）
+const glossaryFor = (speakers: string[]) => {
+  const own = `自社：${people.company.replace(/（.*?）/g, "")}`;
+  const outside = people.guests.filter((g) => speakers.includes(g.call)).map((g) => `${(g.company ?? "").replace(/（.*?）/g, "")}の${g.name}さん`);
+  return [own, ...outside].join("\n");
+};
 const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" }).replace(/[-:]/g, "").replace(" ", "-");
 const dir = join(ROOT, "reports/eval", stamp);
 mkdirSync(dir, { recursive: true });
@@ -59,7 +65,7 @@ for (const id of ids) {
     process.stdout.write(`${id} ${format}：`);
     try {
       if (!existsSync(path)) throw new Error(`ファイルがありません。先にnpm run testdata:render -- ${id}を実行してください`);
-      row.run = await runMinutes(cfg, path, { members, meetingDate: scenario.held_at.slice(0, 10) }, USER);
+      row.run = await runMinutes(cfg, path, { members, meetingDate: scenario.held_at.slice(0, 10), glossary: glossaryFor(scenario.speakers) }, USER);
       if (row.run.result.status !== "ok") throw new Error("文字を読み取れなかった（status: empty）");
       const result = row.run.result;
       row.score = score(scenario, result, await judge(scenario, result), guests);

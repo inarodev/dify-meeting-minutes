@@ -49,7 +49,7 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
     window.scrollTo({ top: 0 });
   }, [phase.name]);
 
-  async function start(file: File, meetingDate: string) {
+  async function start(file: File, meetingDate: string, glossary: string) {
     const kind = formatOf(file.name)?.kind ?? "document";
     const controller = new AbortController();
     abortRef.current = controller;
@@ -58,6 +58,7 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
     const form = new FormData();
     form.append("file", file);
     form.append("meeting_date", meetingDate);
+    form.append("glossary", glossary);
     try {
       const res = await fetch("/api/minutes", { method: "POST", body: form, signal: controller.signal });
       if (!res.ok || !res.body) {
