@@ -1,15 +1,28 @@
 // 紹介用の素材を作る：画面を実際に操作し、本物のDifyで議事録を作って登録するまでを録画し、スクリーンショットを撮る。
 // 実行：npm run dev を起動しておき、npm run demo:capture
-// 書き出し先：demo-output/（スクリーンショットと、録画のwebm）
+//   別の台本で撮る：npm run demo:capture -- 05-vague-assignee
+//   確認の画面までで止める（登録しない）：npm run demo:capture -- 05-vague-assignee --review-only
+//   音声ではなく文字起こしのファイルで撮る：--file transcript.txt
+// 書き出し先：demo-output/（スクリーンショットと、録画のwebm）。台本を指定したときはdemo-output/<台本>/
 // 登録はカレンダーとメールのオプションを外して行う（予定とメールを増やさないため）
-import { mkdirSync, readdirSync, renameSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const ROOT = join(import.meta.dirname, "../..");
-const OUT = join(ROOT, "demo-output");
-const FILE = join(ROOT, "testdata/out/02-restatement/audio.mp3");
-const MEETING_DATE = "2026-12-08";
+const args = process.argv.slice(2);
+const SCENARIO = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--file") ?? "02-restatement";
+const REVIEW_ONLY = args.includes("--review-only");
+const fileArg = args.indexOf("--file");
+const FILE_NAME = fileArg === -1 ? "audio.mp3" : args[fileArg + 1]!;
+const OUT = join(ROOT, "demo-output", SCENARIO === "02-restatement" ? "" : SCENARIO);
+const FILE = join(ROOT, `testdata/out/${SCENARIO}/${FILE_NAME}`);
+const scenario = JSON.parse(readFileSync(join(ROOT, `testdata/scenarios/${SCENARIO}.json`), "utf8")) as { held_at: string; speakers: string[] };
+const MEETING_DATE = scenario.held_at.slice(0, 10);
+// 用語・参加者のメモ：社外の人が出る会議だけ書く（自社名はサーバーが足す）
+const people = JSON.parse(readFileSync(join(ROOT, "data/members.json"), "utf8")) as { guests: { name: string; call: string; company: string }[] };
+const outside = people.guests.filter((g) => scenario.speakers.includes(g.call));
+const GLOSSARY = outside.length ? `${outside[0]!.company.replace(/（.*?）/g, "")}の${outside.map((g) => `${g.call}さん`).join("、")}` : "";
 const VIEWPORT = { width: 1440, height: 900 };
 
 mkdirSync(OUT, { recursive: true });
@@ -32,7 +45,7 @@ await shot("01-upload");
 
 await page.getByLabel("ファイルを選ぶ").setInputFiles(FILE);
 await page.getByLabel("会議の日付").fill(MEETING_DATE);
-await page.getByLabel("用語・参加者のメモ").fill("株式会社サンプル物産の佐々木さん、中村さん");
+if (GLOSSARY) await page.getByLabel("用語・参加者のメモ").fill(GLOSSARY);
 await page.getByLabel("Googleカレンダーに期限を登録する").uncheck();
 await page.getByLabel("担当者にメールで通知する").uncheck();
 await pause(1200);
@@ -47,6 +60,10 @@ await shot("03-progress");
 await page.getByRole("heading", { name: "確認して、登録します" }).waitFor({ timeout: 300_000 });
 await pause(1500);
 await shot("04-review");
+// ToDoの一覧（未定の朱の印）が見える位置までスクロールして撮る
+await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24 }));
+await pause(800);
+await shot("04b-review-todos");
 
 // 未定のものを1つ直す（朱の印が消え、プレビューが変わるところを見せる）。担当者が未定ならメンバーを選び、なければ期限を入れる
 const undecidedAssignee = page.locator("select").filter({ has: page.locator("option:checked", { hasText: /^未定$/ }) });
@@ -67,6 +84,13 @@ if (await undecidedAssignee.count()) {
 }
 await pause(1500);
 await shot("05-review-edited");
+
+if (REVIEW_ONLY) {
+  await context.close();
+  await browser.close();
+  console.log(`書き出しました（確認の画面まで）：${OUT}`);
+  process.exit(0);
+}
 
 await page.getByRole("button", { name: "Googleドキュメントとタスク表に登録する" }).click();
 await page.getByText("登録済み").waitFor({ timeout: 120_000 });

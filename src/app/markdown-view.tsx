@@ -33,7 +33,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
                   <thead>
                     <tr>
                       {block.header.map((h, j) => (
-                        <th key={j} scope="col" className="border border-line bg-paper px-2 py-1 text-left font-bold">
+                        <th key={j} scope="col" className="border border-line bg-paper px-2 py-1 text-left font-bold whitespace-nowrap">
                           {h}
                         </th>
                       ))}
