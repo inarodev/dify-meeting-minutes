@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { gasConfigFromEnv, listMeetings, type MeetingRow } from "@/lib/gas";
+import { type History, loadHistory } from "@/lib/history-source";
 import { gasConfigured } from "@/lib/member-source";
 
 export const metadata: Metadata = { title: "これまでの議事録｜議事録デスク" };
 
-async function load(): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string } | { error: string }> {
+async function load(): Promise<History | { error: string }> {
   if (!gasConfigured()) return { error: "GASの設定が済んでいないため、まだ表示できません（docs/gas-setup.md）" };
   try {
-    return await listMeetings(gasConfigFromEnv());
+    return await loadHistory();
   } catch (error) {
     return { error: `スプレッドシートの会議一覧を読めませんでした：${(error as Error).message}` };
   }

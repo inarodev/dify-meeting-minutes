@@ -35,20 +35,23 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* 朱の印（未定・要確認）。角の丸い四角の枠で、はんこのように見せる */
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  border: 2px solid var(--color-shu);
-  border-radius: 4px;
-  padding: 0 0.375rem;
-  color: var(--color-shu-deep);
-  font-weight: 700;
-  font-size: 0.75rem;
-  line-height: 1.5rem;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+/* componentsの層に置き、色などはTailwindのクラスで上書きできるようにする（「登録済み」の印は緑にする） */
+@layer components {
+  /* 朱の印（未定・要確認）。角の丸い四角の枠で、はんこのように見せる */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 2px solid var(--color-shu);
+    border-radius: 4px;
+    padding: 0 0.375rem;
+    color: var(--color-shu-deep);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
 }
 
 /* キーボードで操作したとき、どこにいるかがわかるようにする */

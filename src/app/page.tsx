@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { warmHistory } from "@/lib/history-source";
 import { gasConfigured, loadMembers } from "@/lib/member-source";
 import { MinutesApp } from "./minutes-app";
 
@@ -10,6 +11,8 @@ function todayJst(): string {
 export default async function Home() {
   // メンバー表・GASの設定・今日の日付を、ビルドのときではなく開くたびに読む
   await connection();
+  // 「これまでの議事録」をすぐ開けるよう、会議一覧を裏で読み始めておく
+  if (gasConfigured()) warmHistory();
   const source = await loadMembers();
   const memberNote =
     source.warning ??

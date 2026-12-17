@@ -40,3 +40,6 @@ reports/
 # Playwrightの実行結果
 test-results/
 playwright-report/
+
+# 紹介用の素材の書き出し先（動画は大きいのでgitに入れない。READMEに載せる画像はdocs/images/に移す）
+demo-output/

@@ -2,6 +2,7 @@
 // 画面の「登録する」から呼ぶ。議事録のMarkdownを作り直し、GASに送る
 import { z } from "zod";
 import { gasConfigFromEnv, type RegisterResult, registerMeeting } from "@/lib/gas";
+import { refreshHistory } from "@/lib/history-source";
 import { MEETING_TYPES } from "@/lib/meeting-types";
 import { decisionsSummary, renderMinutes } from "@/lib/minutes";
 import { todoSchema } from "@/lib/minutes-result";
@@ -50,6 +51,8 @@ export async function register(request: RegisterRequest): Promise<RegisterRespon
       todos: draft.todos,
       options,
     });
+    // 次に「これまでの議事録」を開いたとき、すぐ新しい一覧を出せるよう、裏で読み直しておく
+    refreshHistory();
     return { ok: true, result };
   } catch (error) {
     return { ok: false, error: (error as Error).message };

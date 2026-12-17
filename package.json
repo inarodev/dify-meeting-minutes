@@ -19,7 +19,8 @@
     "gas:check": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/gas-check.ts",
     "gas:push": "npm run build:gas && clasp push --force",
     "eval:rescore": "node --env-file-if-exists=.env.local --import ./tests/setup/module-hooks.ts scripts/eval/rescore.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:capture": "node scripts/demo/capture.ts"
   },
   "dependencies": {
     "next": "16.5.1",
