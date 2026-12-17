@@ -126,9 +126,12 @@ function registerMeeting(req) {
 
 /** 会議一覧（新しい順、最大100件）。Next.jsの履歴の画面で使う */
 function listMeetings() {
-  const sheet = openSpreadsheet().getSheetByName(SHEETS.meetings);
+  const ss = openSpreadsheet();
+  const sheet = ss.getSheetByName(SHEETS.meetings);
+  // 画面の「これまでの議事録」から、スプレッドシートをいつでも開けるようにURLも返す
+  const spreadsheetUrl = ss.getUrl();
   const last = sheet.getLastRow();
-  if (last < 2) return { ok: true, meetings: [] };
+  if (last < 2) return { ok: true, meetings: [], spreadsheetUrl: spreadsheetUrl };
   const values = sheet.getRange(2, 1, last - 1, MEETING_COLUMNS.length).getValues();
   const text = (v) => (v instanceof Date ? Utilities.formatDate(v, "Asia/Tokyo", "yyyy-MM-dd HH:mm") : String(v));
   const meetings = values
@@ -147,7 +150,7 @@ function listMeetings() {
     })
     .reverse()
     .slice(0, 100);
-  return { ok: true, meetings: meetings };
+  return { ok: true, meetings: meetings, spreadsheetUrl: spreadsheetUrl };
 }
 
 /** メンバー表（名前と呼ばれ方）。メールアドレスは返さない */

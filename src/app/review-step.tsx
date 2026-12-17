@@ -283,7 +283,13 @@ export function ReviewStep(props: Props) {
           </h2>
           <span className="text-sm text-ink-soft">確認が必要な事項 {review.length}件</span>
         </div>
-        <div className="mt-3 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border border-line bg-surface p-6 shadow-sm">
+        {/* スクロールする枠は、キーボードでも中を動かせるようにフォーカスできるようにする */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby="preview-title"
+          className="mt-3 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border border-line bg-surface p-6 shadow-sm"
+        >
           <MarkdownView markdown={markdown} />
         </div>
         <div className="mt-3">
@@ -296,7 +302,11 @@ export function ReviewStep(props: Props) {
             {showTranscript ? "書き起こしを閉じる" : "書き起こし・取り出した本文を見る"}
           </button>
           {showTranscript && (
-            <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-surface p-4 text-sm leading-7 whitespace-pre-wrap">
+            <pre
+              tabIndex={0}
+              aria-label="書き起こし・取り出した本文"
+              className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-surface p-4 text-sm leading-7 whitespace-pre-wrap"
+            >
               {meta.transcript}
             </pre>
           )}

@@ -28,7 +28,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
             );
           case "table":
             return (
-              <div key={i} className="overflow-x-auto">
+              <div key={i} tabIndex={0} className="overflow-x-auto">
                 <table className="w-full border-collapse bg-surface text-sm leading-6">
                   <thead>
                     <tr>
@@ -55,7 +55,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
             );
           case "code":
             return (
-              <pre key={i} className="max-h-80 overflow-auto rounded border border-line bg-paper p-3 text-sm leading-6 whitespace-pre-wrap">
+              <pre key={i} tabIndex={0} className="max-h-80 overflow-auto rounded border border-line bg-paper p-3 text-sm leading-6 whitespace-pre-wrap">
                 {block.text}
               </pre>
             );

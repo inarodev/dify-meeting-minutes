@@ -12,7 +12,20 @@ export function gasConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
 
 const fileMembers = (): Member[] => data.members.map((m) => ({ name: m.name, call: m.call }));
 
+// GASの呼び出しは1回に3秒ほどかかるので、メンバー表は5分のあいだサーバーのメモリに持っておく
+// （メンバー表はめったに変わらない。スプレッドシートで直したら、5分以内に反映される）
+const CACHE_MS = 5 * 60 * 1000;
+let cache: { at: number; value: MemberSource } | undefined;
+
 export async function loadMembers(): Promise<MemberSource> {
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
+  const value = await fetchMembers();
+  // 読めなかったときは次の表示で読み直したいので、スプレッドシートから読めたときだけ持っておく
+  if (value.from === "sheet") cache = { at: Date.now(), value };
+  return value;
+}
+
+async function fetchMembers(): Promise<MemberSource> {
   if (!gasConfigured()) return { members: fileMembers(), from: "file" };
   try {
     const members = await listMembers(gasConfigFromEnv());

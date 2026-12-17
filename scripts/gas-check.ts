@@ -4,5 +4,5 @@ import { gasConfigFromEnv, listMeetings, listMembers } from "../src/lib/gas";
 const cfg = gasConfigFromEnv();
 const members = await listMembers(cfg);
 console.log(`メンバー表：${members.length}人（${members.map((m) => m.call).join("・")}）`);
-const meetings = await listMeetings(cfg);
+const { meetings } = await listMeetings(cfg);
 console.log(`会議一覧：${meetings.length}件`);

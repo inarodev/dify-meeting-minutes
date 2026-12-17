@@ -5,10 +5,10 @@ import { gasConfigured } from "@/lib/member-source";
 
 export const metadata: Metadata = { title: "これまでの議事録｜議事録デスク" };
 
-async function load(): Promise<{ meetings: MeetingRow[] } | { error: string }> {
+async function load(): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string } | { error: string }> {
   if (!gasConfigured()) return { error: "GASの設定が済んでいないため、まだ表示できません（docs/gas-setup.md）" };
   try {
-    return { meetings: await listMeetings(gasConfigFromEnv()) };
+    return await listMeetings(gasConfigFromEnv());
   } catch (error) {
     return { error: `スプレッドシートの会議一覧を読めませんでした：${(error as Error).message}` };
   }
@@ -23,7 +23,18 @@ export default async function HistoryPage() {
       <h1 id="history-title" className="text-2xl font-bold">
         これまでの議事録
       </h1>
-      <p className="mt-2 text-ink-soft">スプレッドシートの会議一覧から読み込んでいます</p>
+      <p className="mt-2 text-ink-soft">
+        スプレッドシートの会議一覧から読み込んでいます
+        {"spreadsheetUrl" in data && data.spreadsheetUrl && (
+          <>
+            （
+            <a href={data.spreadsheetUrl} target="_blank" rel="noreferrer" className="text-pine underline underline-offset-4">
+              スプレッドシートを開く<span className="sr-only">（新しいタブ）</span>
+            </a>
+            ）
+          </>
+        )}
+      </p>
       {"error" in data ? (
         <p className="mt-6 rounded-md border border-line bg-surface px-4 py-3 text-sm">{data.error}</p>
       ) : data.meetings.length === 0 ? (

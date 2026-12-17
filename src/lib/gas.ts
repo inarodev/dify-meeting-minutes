@@ -47,8 +47,10 @@ export type MeetingRow = {
   registeredAt: string;
 };
 
-export async function listMeetings(cfg: GasConfig): Promise<MeetingRow[]> {
-  return (await call<{ meetings: MeetingRow[] }>(cfg, "history")).meetings;
+/** 会議一覧（新しい順）と、スプレッドシートのURL */
+export async function listMeetings(cfg: GasConfig): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string }> {
+  const res = await call<{ meetings: MeetingRow[]; spreadsheetUrl?: string }>(cfg, "history");
+  return { meetings: res.meetings, spreadsheetUrl: res.spreadsheetUrl ?? "" };
 }
 
 export type RegisterInput = {
