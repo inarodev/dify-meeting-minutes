@@ -5,7 +5,7 @@
 
 const TEMPLATES = /* @templates */ {};
 
-// 会議の種類（src/lib/meeting-types.tsと同じ名前）→ テンプレートのファイル名
+// 会議の種類（src/schemas/minutes.tsと同じ名前）→ テンプレートのファイル名
 const TYPES = {
   "社内定例": "regular",
   "お客さんとの打ち合わせ": "client",

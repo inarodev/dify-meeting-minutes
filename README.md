@@ -84,18 +84,25 @@ LLMの答えは毎回少し変わるので、数ポイントの差は揺れの�
 | パス | 内容 |
 | --- | --- |
 | `dify/meeting-minutes.yml` | Difyのワークフロー（DSL）。Difyに読み込む（`npm run build:dify`で生成） |
-| `dify/workflow.ts` | ノードとつなぎ方の定義。ここからDSLを組み立てる |
 | `dify/prompts/` | LLMノードのプロンプト |
 | `dify/templates/` | 会議の種類ごとの議事録のテンプレート |
-| `dify/code/` | コードノード（JavaScript）とテスト |
+| `dify/code/` | コードノード（JavaScript） |
 | `dify/probe.yml` | 各ファイル形式がDifyで読めるかを確かめた、動作確認用のワークフロー |
-| `src/app/` | 画面（アップロード・進み具合・確認と修正・完了、これまでの議事録）、Route Handler、Server Action |
+| `src/dify/` | ノードとつなぎ方の定義（ここからDSLを組み立てる）と、コードノード・DSLのテスト |
+| `src/app/` | ルーティング（画面のページ、Route Handler、404・エラーのページ） |
+| `src/components/` | 画面の部品（`minutes/`は議事録を作る画面、`history/`はこれまでの議事録、`layout/`はページの枠、`ui/`はボタンや入力欄） |
+| `src/actions/` | Server Actions（GASへの登録） |
+| `src/queries/` | データの取得（スプレッドシートの会議一覧とメンバー表） |
+| `src/schemas/` | Zodのスキーマと、そこから作る型（Difyの結果、画面から送る内容、GASの応答など） |
 | `src/lib/` | Dify・GASの呼び出し、議事録のMarkdownの組み立て、ファイルのチェックなどの共通の処理 |
-| `gas/` | GASのコード（スプレッドシートの準備、登録、カレンダーとメール、編集の検知）とテスト |
-| `data/members.json` | 架空の会社のメンバーと、お客さんの登場人物 |
+| `src/config/` | サイト名とメニュー、環境変数の読み込み |
+| `src/data/members.json` | 架空の会社のメンバーと、お客さんの登場人物 |
+| `gas/` | GASのコード（スプレッドシートの準備、登録、カレンダーとメール、編集の検知）。テストは`src/gas/` |
 | `testdata/scenarios/` | 会議の台本と正解データ（Geminiで生成し、見直したもの） |
-| `scripts/testdata/` | 台本の生成と、音声・文字起こしの各形式への書き出し |
-| `scripts/eval/` | 評価（Difyに流して採点する）と、保存した結果の採点し直し |
+| `src/scripts/testdata/` | 台本の生成と、音声・文字起こしの各形式への書き出し |
+| `src/scripts/eval/` | 評価（Difyに流して採点する）と、保存した結果の採点し直し |
+| `src/tests/e2e/` | E2Eとアクセシビリティのテスト |
+| `AGENTS.md`・`docs/`（`typescript.md`など） | AIでコードを書くときのルール |
 | `docs/specification.md` | 仕様書 |
 | `docs/dify-setup.md` | Difyの設定手順 |
 | `docs/gas-setup.md` | GASの設定手順 |
@@ -116,7 +123,9 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `npm test` | ユニットのテスト（コードノード、DSL、画面の共通の処理、GAS、採点） |
 | `npm run typecheck`・`npm run lint` | 型チェックとESLint |
+| `npm run format` | Prettierで整形する |
 | `npm run build:dify` | プロンプトとコードノードから、DifyのDSLを作り直す |
+| `npm run build:gas` | `src/data/members.json`から、GASのメンバー表の初期値（`gas/members.js`）を作り直す |
 | `npm run testdata:generate` | 台本と正解データをGeminiで作る |
 | `npm run testdata:render` | 台本から音声（mp3・m4a・wav）と文字起こし（txt・md・vtt・docx・pdf）を作る（macOSのみ） |
 | `npm run eval` | 台本をDifyに流して採点する。`--format transcript.txt`で形式を変えられる |
