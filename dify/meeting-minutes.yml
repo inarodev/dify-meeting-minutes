@@ -1,5 +1,5 @@
 # 議事録・タスク自動化（Difyのワークフロー）
-# scripts/build-dify-dsl.tsで生成するファイル。直接編集せず、dify/の元のファイルを直して作り直す
+# src/scripts/build-dify-dsl.tsで生成するファイル。直接編集せず、dify/とsrc/dify/の元のファイルを直して作り直す
 
 app:
   description: 会議の音声や文字起こしのファイルから、議事録とToDoを作る（ポートフォリオ用の作成例）

@@ -8,12 +8,12 @@ import type { MinutesDraft } from "@/lib/minutes";
 import type { WorkflowResult } from "@/lib/minutes-result";
 import { readNdjson } from "@/lib/ndjson";
 import type { ProgressEvent, StageKey } from "@/lib/progress";
-import { register } from "./actions";
-import { DoneStep } from "./done-step";
-import { ProgressStep } from "./progress-step";
-import { ReviewStep } from "./review-step";
-import { StepIndicator } from "./step-indicator";
-import { type Options, UploadStep } from "./upload-step";
+import { register } from "@/app/actions";
+import { DoneStep } from "@/app/done-step";
+import { ProgressStep } from "@/app/progress-step";
+import { ReviewStep } from "@/app/review-step";
+import { StepIndicator } from "@/app/step-indicator";
+import { type Options, UploadStep } from "@/app/upload-step";
 
 type Phase =
   | { name: "upload"; error?: string }

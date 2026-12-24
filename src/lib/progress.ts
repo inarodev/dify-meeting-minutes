@@ -1,5 +1,5 @@
 // 進み具合の表示。Difyのノードを、画面に出す段階にまとめる
-import type { FileKind } from "./file-formats";
+import type { FileKind } from "@/lib/file-formats";
 
 export type StageKey = "upload" | "read" | "speakers" | "classify" | "write" | "finish";
 
@@ -17,7 +17,7 @@ export function stagesFor(kind: FileKind): Stage[] {
   ];
 }
 
-// ノードのID（dify/workflow.tsで付けたもの）→ 段階
+// ノードのID（src/dify/workflow.tsで付けたもの）→ 段階
 const NODE_STAGE: Record<string, StageKey> = {
   start: "read",
   file_kind: "read",

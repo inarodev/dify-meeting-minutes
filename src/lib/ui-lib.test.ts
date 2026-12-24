@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { loadCodeNode } from "../../dify/code/source.ts";
-import { parseInline, parseMarkdown } from "./markdown-blocks";
-import { type MinutesDraft, renderMinutes, reviewItems } from "./minutes";
-import { stageOfNode, stagesFor } from "./progress";
-import { checkUpload, validDate } from "./upload-check";
+import { loadCodeNode } from "@/dify/code-node";
+import { parseInline, parseMarkdown } from "@/lib/markdown-blocks";
+import { type MinutesDraft, renderMinutes, reviewItems } from "@/lib/minutes";
+import { stageOfNode, stagesFor } from "@/lib/progress";
+import { checkUpload, validDate } from "@/lib/upload-check";
 
 const assemble = loadCodeNode("assemble.js");
 
@@ -112,7 +112,7 @@ describe("アップロードするファイルのチェック", () => {
 
 describe("NDJSONを読む", () => {
   it("行の途中で切れて届いても、1行ずつ読める", async () => {
-    const { readNdjson } = await import("./ndjson");
+    const { readNdjson } = await import("@/lib/ndjson");
     const chunks = ['{"a":1}\n{"b"', ':2}\n', '{"c":3}'];
     const stream = new ReadableStream<Uint8Array>({
       start(c) {

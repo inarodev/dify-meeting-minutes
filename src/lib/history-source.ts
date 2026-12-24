@@ -1,7 +1,7 @@
 // 会議一覧を読む（サーバー側だけで使う）。GASの呼び出しは1回に3秒ほどかかるので、サーバーのメモリに持っておく。
 // 会議一覧はこのアプリから登録したときに増えるので、登録したら読み直す（refreshHistory）。
 // スプレッドシートを手で直したときのために、5分たったら、手元の分をすぐ返しつつ裏で読み直す
-import { gasConfigFromEnv, listMeetings, type MeetingRow } from "./gas";
+import { gasConfigFromEnv, listMeetings, type MeetingRow } from "@/lib/gas";
 
 export type History = { meetings: MeetingRow[]; spreadsheetUrl: string };
 

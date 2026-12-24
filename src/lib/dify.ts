@@ -1,6 +1,6 @@
 // DifyのワークフローのAPIを呼ぶ（サーバー側だけで使う。APIキーをブラウザに出さないため）
 // 流れ：ファイルをアップロード（/files/upload）→ そのIDを入力に入れてワークフローを実行（/workflows/run）
-import { formatOf } from "./file-formats";
+import { formatOf } from "@/lib/file-formats";
 
 export type DifyConfig = { baseUrl: string; apiKey: string };
 

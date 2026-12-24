@@ -1,8 +1,8 @@
 // DifyのAPIの部品のテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fileInput, parseSse, type WorkflowEvent } from "./dify";
-import { extensionOf, formatOf } from "./file-formats";
+import { fileInput, parseSse, type WorkflowEvent } from "@/lib/dify";
+import { extensionOf, formatOf } from "@/lib/file-formats";
 
 /** 文字列を、決めた区切りで分けて届くストリームにする（ネットワークで途中で切れて届く場合を再現する） */
 function streamOf(chunks: string[]): ReadableStream<Uint8Array> {

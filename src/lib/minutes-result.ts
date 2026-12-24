@@ -1,6 +1,6 @@
 // Difyのワークフローが返す結果（終了ノードの出力）の形。dify/code/assemble.jsが作る
 import { z } from "zod";
-import { MEETING_TYPES } from "./meeting-types";
+import { MEETING_TYPES } from "@/lib/meeting-types";
 
 export const UNDECIDED = "未定";
 

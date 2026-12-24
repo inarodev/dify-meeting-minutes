@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { BIZ_UDPGothic } from "next/font/google";
 import Link from "next/link";
-import { NavLink } from "./nav-link";
-import "./globals.css";
+import { NavLink } from "@/app/nav-link";
+import "@/app/globals.css";
 
 // 業務の書類に合わせて、読みやすさを重視したユニバーサルデザインの書体にする。
 // subsetsのlatinは、最初に読み込んでおく（preload）英数字の分。日本語は使う文字の範囲だけを読み込む

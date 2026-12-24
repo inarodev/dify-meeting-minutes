@@ -1,7 +1,7 @@
 // 議事録のMarkdownを組み立てる。画面で担当者や期限を直したあと、Googleドキュメントに保存する前に作り直すのに使う。
 // 組み立て方は、Difyのコードノード（dify/code/assemble.js）と同じ。同じになることをテストで確かめている
-import type { MeetingType } from "./meeting-types";
-import { type Todo, UNDECIDED } from "./minutes-result";
+import type { MeetingType } from "@/lib/meeting-types";
+import { type Todo, UNDECIDED } from "@/lib/minutes-result";
 
 /** 画面で直せる議事録の中身 */
 export type MinutesDraft = {

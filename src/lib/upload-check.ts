@@ -1,5 +1,5 @@
 // 画面で選んだファイルのチェック（形式とサイズ）。画面とRoute Handlerの両方で使う
-import { FORMATS, formatOf } from "./file-formats";
+import { FORMATS, formatOf } from "@/lib/file-formats";
 
 // Difyクラウドのアップロードの上限（音声50MB、文書15MB）
 export const MAX_BYTES = { audio: 50 * 1024 * 1024, document: 15 * 1024 * 1024 } as const;

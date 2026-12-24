@@ -5,8 +5,8 @@ import type { Member } from "@/lib/members";
 import { type MinutesDraft, renderMinutes, reviewItems } from "@/lib/minutes";
 import { type Todo, UNDECIDED } from "@/lib/minutes-result";
 import { DATE_MAX, DATE_MIN } from "@/lib/upload-check";
-import { MarkdownView } from "./markdown-view";
-import type { Options } from "./upload-step";
+import { MarkdownView } from "@/app/markdown-view";
+import type { Options } from "@/app/upload-step";
 
 type Props = {
   draft: MinutesDraft;

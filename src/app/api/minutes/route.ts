@@ -1,6 +1,6 @@
 // 会議のファイルを受け取ってDifyのワークフローに流し、進み具合と結果を1行に1つのJSONで返す。
 // DifyのAPIキーはここ（サーバー側）だけで使い、ブラウザには出さない
-import data from "../../../../data/members.json";
+import data from "@/data/members.json";
 import { difyConfigFromEnv, fileInput, runWorkflow, uploadFile } from "@/lib/dify";
 import { loadMembers } from "@/lib/member-source";
 import { membersForDify } from "@/lib/members";

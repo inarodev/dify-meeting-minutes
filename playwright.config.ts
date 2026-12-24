@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Difyへの実行（/api/minutes）は、テストの中で決まった結果に差し替える（無料枠の回数を使わず、毎回同じ結果で確かめるため）。
 // 「登録する」は押さない（本物のスプレッドシートに書き込むため）
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./src/tests/e2e",
   fullyParallel: true,
   // 失敗をやり直しで隠さない
   retries: 0,

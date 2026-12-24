@@ -1,8 +1,8 @@
 // GASのウェブアプリを呼ぶ（サーバー側だけで使う。URLとシークレットをブラウザに出さないため）。
 // GASのウェブアプリはヘッダーを読めないので、共有シークレットは本文のsecretに入れる（gas/webapp.js）
-import type { Member } from "./members";
-import type { MeetingType } from "./meeting-types";
-import type { Todo } from "./minutes-result";
+import type { Member } from "@/lib/members";
+import type { MeetingType } from "@/lib/meeting-types";
+import type { Todo } from "@/lib/minutes-result";
 
 export type GasConfig = { url: string; secret: string };
 

@@ -1,4 +1,4 @@
-// scripts/build-gas.tsで生成するファイル。直接編集せず、data/members.jsonを直して npm run build:gas で作り直す
+// src/scripts/build-gas.tsで生成するファイル。直接編集せず、src/data/members.jsonを直して npm run build:gas で作り直す
 // setupがメンバー表に入れる架空のメンバー（社内の人だけ。先方の人は入れない）
 const MEMBERS = [
   {"name":"青木 美咲","call":"青木"},

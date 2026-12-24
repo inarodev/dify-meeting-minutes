@@ -1,4 +1,4 @@
-# claspでGASに送るファイル（rootDirのgas/からの相対パス）。テスト（.test.ts）は送らない
+# claspでGASに送るファイル（rootDirのgas/からの相対パス）
 **/**
 !appsscript.json
 !*.js

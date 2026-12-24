@@ -1,8 +1,8 @@
 // メンバー表を読む（サーバー側だけで使う）。
-// GASの設定があればスプレッドシートのメンバー表から、なければリポジトリのdata/members.json（初期値）から読む
-import data from "../../data/members.json";
-import { gasConfigFromEnv, listMembers } from "./gas";
-import type { Member } from "./members";
+// GASの設定があればスプレッドシートのメンバー表から、なければリポジトリのsrc/data/members.json（初期値）から読む
+import data from "@/data/members.json";
+import { gasConfigFromEnv, listMembers } from "@/lib/gas";
+import type { Member } from "@/lib/members";
 
 export type MemberSource = { members: Member[]; from: "sheet" | "file"; warning?: string };
 
