@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { DescriptionList } from "@/components/ui/description-list";
-import { Stamp } from "@/components/ui/stamp";
+import { DescriptionList } from "@/components/minutes/description-list";
+import { Stamp } from "@/components/minutes/stamp";
 import { ExternalLink, TextLink } from "@/components/ui/text-link";
 import type { RegisterOptions, RegisterResult } from "@/schemas/minutes";
 
@@ -40,7 +40,7 @@ export function DoneStep({ title, result, options, onNext }: Props) {
   ];
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3">
         <Stamp variant="primary">登録済み</Stamp>
         <h1 className="text-2xl font-bold">{title}</h1>
@@ -69,7 +69,7 @@ export function DoneStep({ title, result, options, onNext }: Props) {
           担当者か期限が未定のToDoは、タスク表で決めた時点でカレンダー登録・通知します
         </p>
       </div>
-      <div className="flex flex-wrap gap-3 pt-2">
+      <div className="flex flex-wrap gap-3">
         <Button onClick={onNext}>次の会議の議事録を作る</Button>
         <TextLink href="/history" className="px-5 py-3">
           これまでの議事録を見る

@@ -6,7 +6,7 @@ import { DoneStep } from "@/components/minutes/done-step";
 import { ProgressStep } from "@/components/minutes/progress-step";
 import { type ReviewMeta, ReviewStep } from "@/components/minutes/review-step";
 import { StepIndicator } from "@/components/minutes/step-indicator";
-import { UploadStep } from "@/components/minutes/upload-step";
+import { type UploadInput, UploadStep } from "@/components/minutes/upload-step";
 import { type FileKind, formatOf } from "@/lib/file-formats";
 import { draftOf } from "@/lib/minutes";
 import { requestMinutes } from "@/lib/request-minutes";
@@ -16,8 +16,8 @@ import type {
   MinutesDraft,
   RegisterOptions,
   RegisterResult,
-  StageKey,
 } from "@/schemas/minutes";
+import type { StageKey } from "@/schemas/minutes-stream";
 
 type Phase =
   | { name: "upload"; error?: string }
@@ -39,13 +39,17 @@ type Props = {
   today: string;
 };
 
-const STEP_INDEX = { upload: 0, running: 1, review: 2, done: 3 } as const;
-
 const UNREADABLE_MESSAGE =
   "ファイルから文字を読み取れませんでした。画像だけのPDF（スキャンしたもの）は読めません。文字を選択できるPDFか、別の形式で試してください";
 
 export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: "upload" });
+  // 作れなかったときに選び直さなくて済むよう、入力は画面が切り替わっても持っておく
+  const [input, setInput] = useState<UploadInput>({
+    file: null,
+    meetingDate: today,
+    glossary: "",
+  });
   const [options, setOptions] = useState<RegisterOptions>({
     calendar: true,
     email: true,
@@ -55,9 +59,9 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
   // 確認・修正の途中でページを閉じようとしたら、ブラウザの確認を出す（直した内容が消えるため）
   useEffect(() => {
     if (phase.name !== "review") return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [phase.name]);
 
   // 段階が変わったら、画面のいちばん上に戻す（前の段階の途中までスクロールしていることがあるため）
@@ -65,11 +69,9 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
     window.scrollTo({ top: 0 });
   }, [phase.name]);
 
-  async function handleStart(
-    file: File,
-    meetingDate: string,
-    glossary: string,
-  ) {
+  async function handleStart() {
+    const { file, meetingDate, glossary } = input;
+    if (!file) return;
     const controller = new AbortController();
     abortRef.current = controller;
     setPhase({
@@ -127,13 +129,14 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <StepIndicator current={STEP_INDEX[phase.name]} />
+      <StepIndicator current={phase.name} />
       {phase.name === "upload" && (
         <div className="flex flex-col gap-6">
           <UploadStep
-            today={today}
+            input={input}
             options={options}
             error={phase.error}
+            onInputChange={setInput}
             onOptionsChange={setOptions}
             onStart={handleStart}
           />
@@ -143,14 +146,16 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
         </div>
       )}
       {phase.name === "running" && (
-        <ProgressStep
-          fileName={phase.fileName}
-          kind={phase.kind}
-          stage={phase.stage}
-          retry={phase.retry}
-          startedAt={phase.startedAt}
-          onCancel={() => abortRef.current?.abort()}
-        />
+        <div className="mx-auto w-full max-w-xl">
+          <ProgressStep
+            fileName={phase.fileName}
+            kind={phase.kind}
+            stage={phase.stage}
+            retry={phase.retry}
+            startedAt={phase.startedAt}
+            onCancel={() => abortRef.current?.abort()}
+          />
+        </div>
       )}
       {phase.name === "review" && (
         <ReviewStep
@@ -168,12 +173,17 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
         />
       )}
       {phase.name === "done" && (
-        <DoneStep
-          title={phase.title}
-          result={phase.result}
-          options={options}
-          onNext={() => setPhase({ name: "upload" })}
-        />
+        <div className="mx-auto w-full max-w-xl">
+          <DoneStep
+            title={phase.title}
+            result={phase.result}
+            options={options}
+            onNext={() => {
+              setInput({ file: null, meetingDate: today, glossary: "" });
+              setPhase({ name: "upload" });
+            }}
+          />
+        </div>
       )}
     </div>
   );

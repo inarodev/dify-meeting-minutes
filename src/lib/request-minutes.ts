@@ -1,11 +1,11 @@
 // 画面から/api/minutesを呼び、進み具合を受け取りながら結果を待つ
 import { readNdjson } from "@/lib/ndjson";
+import { type WorkflowResult } from "@/schemas/minutes";
 import {
   apiErrorSchema,
   progressEventSchema,
   type StageKey,
-  type WorkflowResult,
-} from "@/schemas/minutes";
+} from "@/schemas/minutes-stream";
 
 type Handlers = {
   onStage: (stage: StageKey) => void;

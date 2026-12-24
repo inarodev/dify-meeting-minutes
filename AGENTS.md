@@ -56,6 +56,8 @@
 - 登録の完了は、別のページにせず同じ画面の中で出す。そのため`registerMinutesAction`は、成功したときに結果（ドキュメントのURLと件数）も返す（`src/types/action-state.ts`の`RegisterActionState`）
 - 確認・修正の画面で直した議事録は、項目が多く入れ子なので、JSONにしてhiddenの入力欄で送る
 - 議事録の作成（`src/app/api/minutes/route.ts`）は、Difyの進み具合を流しながら返すので、Server ActionsではなくRoute Handlerにする
+- 議事録を作る画面は、手順の状態を画面全体で持つので、`"use client"`は`MinutesApp`にだけ付け、その下の部品には付けない
+- GASから読むデータ（会議一覧とメンバー表）は、失敗を覚えさせないよう、`"use cache"`をGASを呼ぶ中の関数（`fetchXxx`）に付け、外の関数（`getXxx`）で失敗を受け止めて、画面に出す文にする
 - 議事録のMarkdownの組み立ては、`dify/code/assemble.js`と`src/lib/minutes.ts`の2か所にある（画面で直したあとに作り直すため）。片方を変えたら、もう片方も同じに直す（同じになることを`src/lib/minutes.test.ts`で確かめている）
 - `dify/`には、Difyに読み込ませるものだけを置く（プロンプト、議事録のテンプレート、コードノードのJavaScript、生成したDSL）。コードノードはDifyがJavaScriptしか動かせないので`.js`のままにする。整形すると中身が変わり、Difyへの読み込み直しが要るので、`dify/`は整形しない
 - `dify/prompts/`・`dify/templates/`・`dify/code/`・`src/dify/`を変えたら`npm run build:dify`でDSLを作り直し、Difyへの読み込み直しが要ることを報告する

@@ -89,7 +89,7 @@ test.describe("作成から確認まで（Difyの結果は差し替え）", () =
         name: `ToDo（${RESULT.todos.length - 1}件）`,
       }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "＋ ToDoを追加" }).click();
+    await page.getByRole("button", { name: "ToDoを追加" }).click();
     await expect(
       page.getByRole("heading", { name: `ToDo（${RESULT.todos.length}件）` }),
     ).toBeVisible();
@@ -120,6 +120,34 @@ test.describe("うまくいかなかったとき", () => {
     await expect(
       page.getByRole("alert").filter({ hasText: /./ }),
     ).toContainText("議事録を作れませんでした：Difyのエラー：混み合っています");
+  });
+
+  test("作れなかったあとも、選んだファイルと入力した内容が残る", async ({
+    page,
+  }) => {
+    await mockMinutesApi(page, [
+      { type: "error", message: "Difyのエラー：混み合っています" },
+    ]);
+    await openUpload(page);
+    await page.getByLabel("ファイルを選ぶ").setInputFiles({
+      name: "meeting.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("加藤：では始めます。"),
+    });
+    await page
+      .getByLabel("用語・参加者のメモ")
+      .fill("株式会社サンプル物産の佐々木さん");
+    await page.getByRole("button", { name: "議事録を作る" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: /./ }),
+    ).toContainText("議事録を作れませんでした");
+    await expect(page.getByText("meeting.txt")).toBeVisible();
+    await expect(page.getByLabel("用語・参加者のメモ")).toHaveValue(
+      "株式会社サンプル物産の佐々木さん",
+    );
+    await expect(
+      page.getByRole("button", { name: "議事録を作る" }),
+    ).toBeEnabled();
   });
 
   test("文字を読み取れなかったとき（画像だけのPDFなど）は、その旨を出す", async ({

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { loadCodeNode } from "@/dify/code-node";
 import { errorMessage } from "@/lib/utils";
+import { UNDECIDED } from "@/schemas/minutes";
 import { generateJson } from "@/scripts/lib/gemini";
 import { PATTERNS, type Pattern } from "@/scripts/testdata/patterns";
 import {
@@ -15,7 +16,6 @@ import {
   type Scenario,
   SCENARIO_DIR,
   scenarioSchema,
-  UNDECIDED,
 } from "@/scripts/testdata/scenario";
 
 // 無料枠で使えるうち、性能の高いモデル（無料枠は1日20回ほど。9本なら足りる）

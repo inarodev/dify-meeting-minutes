@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useState } from "react";
 import { ButtonLabel } from "@/components/ui/button";
 import { formatOf } from "@/lib/file-formats";
@@ -8,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   file: File | null;
+  invalid: boolean;
   describedBy: string;
   onChoose: (file: File | undefined) => void;
 };
@@ -18,7 +17,7 @@ function sizeLabel(bytes: number): string {
 }
 
 /** ドラッグ＆ドロップの枠。クリックやキーボードでも選べるよう、中身はファイル選択のラベルにする */
-export function FileDropZone({ file, describedBy, onChoose }: Props) {
+export function FileDropZone({ file, invalid, describedBy, onChoose }: Props) {
   const [isDragging, setIsDragging] = useState(false);
   const inputId = useId();
 
@@ -35,7 +34,8 @@ export function FileDropZone({ file, describedBy, onChoose }: Props) {
         onChoose(e.dataTransfer.files[0]);
       }}
       className={cn(
-        "rounded-lg border-2 border-dashed p-8 text-center transition-colors",
+        // ファイルの入力欄は隠しているので、キーボードで移ったときは枠にフォーカスの線を出す
+        "rounded-lg border-2 border-dashed p-8 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
         isDragging ? "border-primary bg-accent" : "border-input bg-card",
       )}
     >
@@ -44,6 +44,7 @@ export function FileDropZone({ file, describedBy, onChoose }: Props) {
         type="file"
         accept={ACCEPT}
         className="sr-only"
+        aria-invalid={invalid}
         aria-describedby={describedBy}
         onChange={(e) => onChoose(e.target.files?.[0])}
       />

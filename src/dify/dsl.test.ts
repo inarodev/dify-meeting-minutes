@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { z } from "zod";
 import { loadCodeNode } from "@/dify/code-node";
-import { toYaml } from "@/dify/nodes";
+import { toYaml } from "@/dify/graph";
 import { buildProbe } from "@/dify/probe";
 import { buildWorkflow } from "@/dify/workflow";
 import { type DslNode, dslSchema } from "@/schemas/dify-dsl";

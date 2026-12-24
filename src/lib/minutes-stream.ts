@@ -8,7 +8,8 @@ import { membersForDify } from "@/lib/members";
 import { stageOfNode } from "@/lib/progress";
 import { errorMessage } from "@/lib/utils";
 import type { Member } from "@/schemas/members";
-import { type ProgressEvent, workflowOutputSchema } from "@/schemas/minutes";
+import { workflowOutputSchema } from "@/schemas/minutes";
+import { type ProgressEvent } from "@/schemas/minutes-stream";
 
 // Difyのログで、この画面からの実行を見分けるための名前
 const DIFY_USER = "meeting-minutes-web";

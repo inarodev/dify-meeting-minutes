@@ -34,7 +34,10 @@ export function HistoryTable({ meetings }: { meetings: MeetingRow[] }) {
                     開く
                   </ExternalLink>
                 ) : (
-                  "—"
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">なし</span>
+                  </>
                 )}
               </td>
             </tr>

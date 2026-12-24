@@ -1,13 +1,13 @@
-"use client";
-
-import { useActionState } from "react";
+import { type SubmitEvent, startTransition, useActionState } from "react";
 import { registerMinutesAction } from "@/actions/minutes";
 import { MeetingFields } from "@/components/minutes/meeting-fields";
 import { MinutesPreview } from "@/components/minutes/minutes-preview";
-import { RegisterForm } from "@/components/minutes/register-form";
+import { RegisterFields } from "@/components/minutes/register-fields";
 import { TodoList } from "@/components/minutes/todo-list";
+import { PageHeading } from "@/components/layout/page-heading";
+import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
-import { Stamp } from "@/components/ui/stamp";
+import { Stamp } from "@/components/minutes/stamp";
 import {
   assigneeOptions,
   isUndecided,
@@ -77,15 +77,21 @@ export function ReviewStep({
     }
   }
 
+  // actionだけだと、送信が終わったときにReactがフォームを元の値に戻し、選んだオプションが消える
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold">確認して、登録します</h1>
+        <PageHeading title="確認して、登録します">
           <p className="text-sm text-muted-foreground tabular-nums">
             {meta.fileName}・{meta.seconds}秒で作成
           </p>
-        </div>
+        </PageHeading>
 
         {undecidedCount > 0 ? (
           <Notice
@@ -115,17 +121,24 @@ export function ReviewStep({
           fieldErrors={error?.fieldErrors ?? {}}
           onChange={(todos) => onChange({ ...draft, todos })}
         />
-        <RegisterForm
-          draft={draft}
-          sourceFile={meta.fileName}
-          options={options}
-          gasReady={gasReady}
-          error={error?.message}
-          isPending={isPending}
-          formAction={formAction}
-          onOptionsChange={onOptionsChange}
-          onDiscard={onDiscard}
-        />
+        <Card>
+          <form
+            action={formAction}
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-4"
+          >
+            <RegisterFields
+              draft={draft}
+              sourceFile={meta.fileName}
+              options={options}
+              gasReady={gasReady}
+              error={error?.message}
+              isPending={isPending}
+              onOptionsChange={onOptionsChange}
+              onDiscard={onDiscard}
+            />
+          </form>
+        </Card>
       </div>
 
       <MinutesPreview

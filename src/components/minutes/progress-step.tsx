@@ -1,12 +1,11 @@
-"use client";
-
 import { useEffect, useState } from "react";
+import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { FileKind } from "@/lib/file-formats";
 import { type StepState, stagesFor, stepStateOf } from "@/lib/progress";
 import { cn } from "@/lib/utils";
-import type { StageKey } from "@/schemas/minutes";
+import type { StageKey } from "@/schemas/minutes-stream";
 
 type Props = {
   fileName: string;
@@ -66,11 +65,10 @@ export function ProgressStep({
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">議事録を作っています</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeading title="議事録を作っています">
         <p className="break-all text-muted-foreground">{fileName}</p>
-      </div>
+      </PageHeading>
 
       <div className="flex flex-col gap-4">
         <Card as="ol" aria-live="polite">

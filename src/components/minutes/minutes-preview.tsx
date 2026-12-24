@@ -1,5 +1,6 @@
 import { MarkdownView } from "@/components/minutes/markdown-view";
 import { Section } from "@/components/layout/section";
+import { Card } from "@/components/ui/card";
 
 type Props = { markdown: string; reviewCount: number; transcript: string };
 
@@ -12,14 +13,14 @@ export function MinutesPreview({ markdown, reviewCount, transcript }: Props) {
       className="md:sticky md:top-6 md:self-start"
     >
       {/* スクロールする枠は、キーボードでも中を動かせるようにフォーカスできるようにする */}
-      <div
+      <Card
         tabIndex={0}
         role="region"
-        aria-labelledby="preview-heading"
-        className="max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border border-border bg-card p-6 shadow-sm"
+        aria-label="議事録のプレビュー"
+        className="max-h-[calc(100dvh-8rem)] overflow-y-auto p-6 shadow-sm"
       >
         <MarkdownView markdown={markdown} />
-      </div>
+      </Card>
       <details>
         <summary className="cursor-pointer text-sm text-primary underline underline-offset-4">
           書き起こし・取り出した本文

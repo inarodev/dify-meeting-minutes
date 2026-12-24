@@ -1,5 +1,6 @@
 "use server";
 
+import "server-only";
 import { updateTag } from "next/cache";
 import { gasConfigFromEnv } from "@/config/env";
 import { registerMeeting } from "@/lib/gas";

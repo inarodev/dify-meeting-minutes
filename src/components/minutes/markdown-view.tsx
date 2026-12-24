@@ -9,16 +9,16 @@ function Inlines({ parts }: { parts: Inline[] }) {
 }
 
 function Heading({ level, text }: { level: number; text: string }) {
-  // 議事録の「#」はページの中ではh2から始める（h1は画面の見出し）
+  // 議事録は「Googleドキュメントに保存する議事録」（h2）の中に出すので、「#」をh3にする
   if (level === 1) {
-    return <h2 className="text-xl/snug font-bold">{text}</h2>;
+    return <h3 className="text-xl/snug font-bold">{text}</h3>;
   }
   if (level === 2) {
     return (
-      <h3 className="border-l-4 border-primary pt-2 pl-3 font-bold">{text}</h3>
+      <h4 className="border-l-4 border-primary pt-2 pl-3 font-bold">{text}</h4>
     );
   }
-  return <h4 className="pt-1 font-bold text-muted-foreground">{text}</h4>;
+  return <h5 className="pt-1 font-bold text-muted-foreground">{text}</h5>;
 }
 
 function BlockView({ block }: { block: Block }) {

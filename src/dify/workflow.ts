@@ -5,13 +5,13 @@
 //   4. 議事録とToDoを、2つのLLMで同時に作る
 //   5. コードノードで1つの議事録にまとめ、JSONで返す（書き込みは、人が確認したあとにNext.jsからGASで行う）
 import { meetingTypeSchema } from "@/schemas/minutes";
+import { Graph, workflowDsl } from "@/dify/graph";
 import {
   aggregator,
   codeNode,
   docExtractor,
   end,
   gemini,
-  Graph,
   httpGet,
   ifElse,
   llm,
@@ -20,7 +20,6 @@ import {
   start,
   structuredLlm,
   withFallback,
-  workflowDsl,
 } from "@/dify/nodes";
 
 export const APP_NAME = "議事録・タスク自動化";

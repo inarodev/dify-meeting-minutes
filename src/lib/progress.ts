@@ -1,22 +1,27 @@
 // 進み具合の表示。Difyのノードを、画面に出す段階にまとめる
 import type { FileKind } from "@/lib/file-formats";
-import type { StageKey } from "@/schemas/minutes";
+import { type StageKey, stageKeySchema } from "@/schemas/minutes-stream";
 
 export type Stage = { key: StageKey; label: string };
 
-/** ファイルの種類ごとの段階（音声だけ「話者の名前をそろえる」がある） */
+const STAGE_LABELS: Record<StageKey, string> = {
+  upload: "ファイルを送る",
+  read: "音声を文字に起こす",
+  speakers: "話者の名前をそろえる",
+  classify: "会議の種類を判定する",
+  write: "議事録とToDoを作る",
+  finish: "まとめる",
+};
+
+/** ファイルの種類ごとの段階。話者の名前をそろえるのは音声だけ */
 export function stagesFor(kind: FileKind): Stage[] {
   const isAudio = kind === "audio";
-  return [
-    { key: "upload", label: "ファイルを送る" },
-    { key: "read", label: isAudio ? "音声を文字に起こす" : "文字を取り出す" },
-    ...(isAudio
-      ? [{ key: "speakers" as const, label: "話者の名前をそろえる" }]
-      : []),
-    { key: "classify", label: "会議の種類を判定する" },
-    { key: "write", label: "議事録とToDoを作る" },
-    { key: "finish", label: "まとめる" },
-  ];
+  return stageKeySchema.options
+    .filter((key) => isAudio || key !== "speakers")
+    .map((key) => ({
+      key,
+      label: key === "read" && !isAudio ? "文字を取り出す" : STAGE_LABELS[key],
+    }));
 }
 
 // ノードのID（src/dify/workflow.tsで付けたもの）→ 段階

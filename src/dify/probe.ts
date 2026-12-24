@@ -3,19 +3,18 @@
 //   2. vttのファイルを、HTTPリクエストでファイルのURLから読めるか（文書抽出はZoomの形式を読み違えるため）
 //   3. 文書抽出で、txt・md・docx・pdfの文字を取り出せるか
 //   4. IF/ELSEで、ファイルの種類（type）と拡張子（extension）を見て分けられるか
+import { Graph, workflowDsl } from "@/dify/graph";
 import {
   aggregator,
   codeNode,
   docExtractor,
   end,
   gemini,
-  Graph,
   httpGet,
   ifElse,
   llm,
   prompt,
   start,
-  workflowDsl,
 } from "@/dify/nodes";
 
 const FILE = ["start", "meeting_file"];

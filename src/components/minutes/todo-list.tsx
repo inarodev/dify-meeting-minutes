@@ -50,7 +50,9 @@ export function TodoList({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">ToDoはありません</p>
+        <p className="text-sm text-muted-foreground">
+          該当するToDoはありません
+        </p>
       )}
       <Button
         variant="dashed"
@@ -58,7 +60,7 @@ export function TodoList({
         className="self-start"
         onClick={() => onChange([...todos, NEW_TODO])}
       >
-        ＋ ToDoを追加
+        <span aria-hidden="true">＋</span> ToDoを追加
       </Button>
     </Section>
   );

@@ -2,7 +2,14 @@ import { stepStateOf } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 // 1画面の中で、ファイル → 作成 → 確認・修正 → 登録 と進む
-const STEPS = ["ファイルを選ぶ", "AIが作る", "確認・修正", "登録"] as const;
+export const STEPS = [
+  { phase: "upload", label: "ファイルを選ぶ" },
+  { phase: "running", label: "AIが作る" },
+  { phase: "review", label: "確認・修正" },
+  { phase: "done", label: "登録" },
+] as const;
+
+export type StepPhase = (typeof STEPS)[number]["phase"];
 
 const NUMBER_STYLES = {
   current: "bg-primary text-primary-foreground",
@@ -10,14 +17,16 @@ const NUMBER_STYLES = {
   todo: "border border-input text-muted-foreground",
 };
 
-export function StepIndicator({ current }: { current: number }) {
+export function StepIndicator({ current }: { current: StepPhase }) {
+  const currentIndex = STEPS.findIndex((step) => step.phase === current);
+
   return (
     <ol className="flex flex-wrap gap-x-3 gap-y-2 text-sm" aria-label="手順">
-      {STEPS.map((label, i) => {
-        const state = stepStateOf(i, current);
+      {STEPS.map(({ phase, label }, i) => {
+        const state = stepStateOf(i, currentIndex);
         return (
           <li
-            key={label}
+            key={phase}
             className="flex items-center gap-3"
             aria-current={state === "current" ? "step" : undefined}
           >

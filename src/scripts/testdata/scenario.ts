@@ -2,14 +2,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { meetingTypeSchema } from "@/schemas/minutes";
+import { meetingTypeSchema, UNDECIDED } from "@/schemas/minutes";
 
 export const ROOT = join(import.meta.dirname, "../../..");
 export const SCENARIO_DIR = join(ROOT, "testdata/scenarios");
 export const OUT_DIR = join(ROOT, "testdata/out");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-export const UNDECIDED = "未定";
 
 const todoSchema = z.object({
   task: z.string().min(1),

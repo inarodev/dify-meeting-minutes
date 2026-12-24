@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
-import { Stamp } from "@/components/ui/stamp";
+import { Stamp } from "@/components/minutes/stamp";
 import { TextField } from "@/components/ui/text-field";
 import { DATE_MAX, DATE_MIN } from "@/lib/dates";
 import { isUndecided } from "@/lib/minutes";

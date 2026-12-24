@@ -1,8 +1,9 @@
+import "server-only";
 import { difyConfigFromEnv } from "@/config/env";
 import { streamMinutes } from "@/lib/minutes-stream";
 import { errorMessage } from "@/lib/utils";
 import { getMembers } from "@/queries/members";
-import { minutesRequestSchema } from "@/schemas/minutes";
+import { minutesRequestSchema } from "@/schemas/minutes-stream";
 
 export async function POST(request: Request) {
   const parsed = minutesRequestSchema.safeParse(
@@ -33,7 +34,6 @@ export async function POST(request: Request) {
     headers: {
       "Content-Type": "application/x-ndjson; charset=utf-8",
       "Cache-Control": "no-store",
-      // 途中のサーバーがまとめて送らないようにする
       "X-Content-Type-Options": "nosniff",
     },
   });

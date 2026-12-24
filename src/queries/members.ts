@@ -8,7 +8,6 @@ import type { Member } from "@/schemas/members";
 
 export type MemberSource = {
   members: Member[];
-  from: "sheet" | "file";
   // 初期値を使ったときに、画面に出す説明
   note?: string;
 };
@@ -30,22 +29,19 @@ export async function getMembers(): Promise<MemberSource> {
   if (!gasConfigured()) {
     return {
       members: FILE_MEMBERS,
-      from: "file",
       note: "メンバー表は初期値（src/data/members.json）を使っています。GASを設定すると、スプレッドシートのメンバー表を使います",
     };
   }
   try {
     const members = await fetchSheetMembers();
-    if (members.length) return { members, from: "sheet" };
+    if (members.length) return { members };
     return {
       members: FILE_MEMBERS,
-      from: "file",
       note: "スプレッドシートのメンバー表が空なので、初期値を使います",
     };
   } catch (error) {
     return {
       members: FILE_MEMBERS,
-      from: "file",
       note: `スプレッドシートのメンバー表を読めなかったので、初期値を使います（${errorMessage(error)}）`,
     };
   }

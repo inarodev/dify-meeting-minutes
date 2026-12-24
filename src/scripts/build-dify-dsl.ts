@@ -1,7 +1,7 @@
 // DifyのワークフローのDSLを作り、dify/*.ymlに書き出す（npm run build:dify）
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { toYaml } from "@/dify/nodes";
+import { toYaml } from "@/dify/graph";
 import { buildProbe } from "@/dify/probe";
 import { APP_NAME, buildWorkflow } from "@/dify/workflow";
 
