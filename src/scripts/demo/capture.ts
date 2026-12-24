@@ -76,13 +76,11 @@ await page
 await pause(1500);
 await shot("04-review");
 // ToDoの一覧（未定の朱の印）が見える位置までスクロールして撮る
-await page
-  .getByRole("heading", { name: /^ToDo（/ })
-  .evaluate((el) =>
-    window.scrollTo({
-      top: el.getBoundingClientRect().top + window.scrollY - 24,
-    }),
-  );
+await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) =>
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - 24,
+  }),
+);
 await pause(800);
 await shot("04b-review-todos");
 

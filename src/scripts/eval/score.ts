@@ -1,6 +1,6 @@
 // 評価の採点。正解データ（testdata/scenarios）と、Difyのワークフローの出力を比べる。
 // ToDo・決定事項の「どれとどれが同じか」の対応づけはLLM（judge.ts）に任せ、担当者と期限はここで機械的に比べる
-import type { MinutesResult } from "@/lib/minutes-result";
+import type { MinutesResult } from "@/schemas/minutes";
 import type { Scenario } from "@/scripts/testdata/scenario";
 
 /** 対応づけ（番号は1から） */

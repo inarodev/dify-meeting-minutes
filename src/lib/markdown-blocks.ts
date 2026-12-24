@@ -4,7 +4,7 @@
 export type Inline = { text: string; bold: boolean };
 
 export type Block =
-  | { type: "heading"; level: 1 | 2 | 3; text: string }
+  | { type: "heading"; level: number; text: string }
   | { type: "list"; items: Inline[][] }
   | { type: "table"; header: string[]; rows: string[][] }
   | { type: "code"; text: string }
@@ -56,7 +56,7 @@ export function parseMarkdown(markdown: string): Block[] {
     if (heading) {
       blocks.push({
         type: "heading",
-        level: heading[1].length as 1 | 2 | 3,
+        level: heading[1].length,
         text: heading[2].trim(),
       });
       i++;

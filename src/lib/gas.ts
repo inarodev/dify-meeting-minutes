@@ -1,28 +1,25 @@
-// GASのウェブアプリを呼ぶ（サーバー側だけで使う。URLとシークレットをブラウザに出さないため）。
+// サーバー側だけで使う（URLとシークレットをブラウザに出さないため）。
 // GASのウェブアプリはヘッダーを読めないので、共有シークレットは本文のsecretに入れる（gas/webapp.js）
-import type { Member } from "@/lib/members";
-import type { MeetingType } from "@/lib/meeting-types";
-import type { Todo } from "@/lib/minutes-result";
+import "server-only";
+import type { z } from "zod";
+import type { GasConfig } from "@/config/env";
+import { gasResponseSchema } from "@/schemas/gas";
+import { type History, historySchema } from "@/schemas/history";
+import { type Member, membersSchema } from "@/schemas/members";
+import {
+  type MeetingType,
+  type RegisterOptions,
+  type RegisterResult,
+  registerResultSchema,
+  type Todo,
+} from "@/schemas/minutes";
 
-export type GasConfig = { url: string; secret: string };
-
-export function gasConfigFromEnv(
-  env: NodeJS.ProcessEnv = process.env,
-): GasConfig {
-  const url = env.GAS_WEBAPP_URL;
-  const secret = env.GAS_SHARED_SECRET;
-  if (!url || !secret)
-    throw new Error(
-      "GAS_WEBAPP_URLとGAS_SHARED_SECRETを設定してください（.env.local）",
-    );
-  return { url, secret };
-}
-
-async function call<T>(
+async function call<T extends z.ZodType>(
   cfg: GasConfig,
   action: string,
+  schema: T,
   payload: Record<string, unknown> = {},
-): Promise<T> {
+): Promise<z.infer<T>> {
   // GASは一度googleusercontent.comへ転送して結果を返す。fetchは転送先をたどる（POSTはGETに変わるが、GASはそれで返す）
   const res = await fetch(cfg.url, {
     method: "POST",
@@ -31,7 +28,7 @@ async function call<T>(
     redirect: "follow",
   });
   const text = await res.text();
-  let json: { ok?: boolean; error?: string } & Record<string, unknown>;
+  let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
@@ -39,34 +36,23 @@ async function call<T>(
       `GASの応答がJSONではありません（${res.status}）：${text.slice(0, 200)}`,
     );
   }
-  if (!json.ok) throw new Error(`GASのエラー：${json.error ?? "不明"}`);
-  return json as T;
+  const envelope = gasResponseSchema.safeParse(json);
+  if (!envelope.success) throw new Error("GASの応答の形が想定と違います");
+  if (!envelope.data.ok) {
+    throw new Error(`GASのエラー：${envelope.data.error ?? "不明"}`);
+  }
+  const parsed = schema.safeParse(json);
+  if (!parsed.success)
+    throw new Error(`GASの「${action}」の応答の形が想定と違います`);
+  return parsed.data;
 }
 
 export async function listMembers(cfg: GasConfig): Promise<Member[]> {
-  return (await call<{ members: Member[] }>(cfg, "members")).members;
+  return (await call(cfg, "members", membersSchema)).members;
 }
 
-export type MeetingRow = {
-  id: string;
-  heldAt: string;
-  title: string;
-  meetingType: string;
-  participants: string;
-  decisionsSummary: string;
-  docUrl: string;
-  registeredAt: string;
-};
-
-/** 会議一覧（新しい順）と、スプレッドシートのURL */
-export async function listMeetings(
-  cfg: GasConfig,
-): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string }> {
-  const res = await call<{ meetings: MeetingRow[]; spreadsheetUrl?: string }>(
-    cfg,
-    "history",
-  );
-  return { meetings: res.meetings, spreadsheetUrl: res.spreadsheetUrl ?? "" };
+export async function listMeetings(cfg: GasConfig): Promise<History> {
+  return call(cfg, "history", historySchema);
 }
 
 export type RegisterInput = {
@@ -80,21 +66,12 @@ export type RegisterInput = {
     source_file: string;
   };
   todos: Todo[];
-  options: { calendar: boolean; email: boolean };
-};
-
-export type RegisterResult = {
-  meetingId: string;
-  docUrl: string;
-  spreadsheetUrl: string;
-  tasks: number;
-  calendared: number;
-  notified: number;
+  options: RegisterOptions;
 };
 
 export async function registerMeeting(
   cfg: GasConfig,
   input: RegisterInput,
 ): Promise<RegisterResult> {
-  return call<RegisterResult>(cfg, "register", input);
+  return call(cfg, "register", registerResultSchema, input);
 }

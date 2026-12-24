@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { MEETING_TYPES } from "@/lib/meeting-types";
+import { meetingTypeSchema } from "@/schemas/minutes";
 import { loadCodeNode } from "@/dify/code-node";
 import { toYaml } from "@/dify/nodes";
 import { buildProbe } from "@/dify/probe";
@@ -251,13 +251,15 @@ describe("本番のワークフローの中身", () => {
   const nodes = dsl.workflow.graph.nodes as unknown as Node[];
   const node = (id: string) => nodes.find((n) => n.id === id)!.data;
 
-  it("会議の種類の判定は、src/lib/meeting-types.tsの5つから選ぶ", () => {
+  it("会議の種類の判定は、src/schemas/minutes.tsの5つから選ぶ", () => {
     const schema = (
       node("classify").structured_output as {
         schema: { properties: { meeting_type: { enum: string[] } } };
       }
     ).schema;
-    assert.deepEqual(schema.properties.meeting_type.enum, [...MEETING_TYPES]);
+    assert.deepEqual(schema.properties.meeting_type.enum, [
+      ...meetingTypeSchema.options,
+    ]);
   });
 
   it("判定に失敗したときの答え（その他）は、テンプレートを選ぶノードが受け付ける", () => {

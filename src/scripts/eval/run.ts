@@ -6,7 +6,7 @@
 // 結果はreports/eval/<日時>/に、まとめ（summary.md）と会議ごとの比較（<ID>__<形式>.md）を書き出す
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { difyConfigFromEnv } from "@/lib/dify";
+import { difyConfigFromEnv } from "@/config/env";
 import { membersForDify } from "@/lib/members";
 import { runMinutes } from "@/scripts/lib/run-minutes";
 import {

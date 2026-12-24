@@ -1,5 +1,6 @@
 // GASのウェブアプリが動いているかを確かめる（npm run gas:check）。メンバー表と会議一覧を読むだけで、書き込みはしない
-import { gasConfigFromEnv, listMeetings, listMembers } from "@/lib/gas";
+import { gasConfigFromEnv } from "@/config/env";
+import { listMeetings, listMembers } from "@/lib/gas";
 
 const cfg = gasConfigFromEnv();
 const members = await listMembers(cfg);

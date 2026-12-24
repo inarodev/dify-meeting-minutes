@@ -1,5 +1,5 @@
 // 評価の結果をMarkdownにする（npm run evalとnpm run eval:rescoreで使う）
-import type { MinutesResult } from "@/lib/minutes-result";
+import type { MinutesResult } from "@/schemas/minutes";
 import type { RunInfo } from "@/scripts/lib/run-minutes";
 import type { Scenario } from "@/scripts/testdata/scenario";
 import { JUDGE_MODEL } from "@/scripts/eval/judge";

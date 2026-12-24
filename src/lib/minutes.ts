@@ -1,19 +1,43 @@
 // 議事録のMarkdownを組み立てる。画面で担当者や期限を直したあと、Googleドキュメントに保存する前に作り直すのに使う。
 // 組み立て方は、Difyのコードノード（dify/code/assemble.js）と同じ。同じになることをテストで確かめている
-import type { MeetingType } from "@/lib/meeting-types";
-import { type Todo, UNDECIDED } from "@/lib/minutes-result";
+import type { Member } from "@/schemas/members";
+import {
+  type MinutesDraft,
+  type MinutesResult,
+  type Todo,
+  UNDECIDED,
+} from "@/schemas/minutes";
 
-/** 画面で直せる議事録の中身 */
-export type MinutesDraft = {
-  title: string;
-  held_at: string;
-  meeting_type: MeetingType;
-  participants: string[];
-  decisions: string[];
-  unresolved: string[];
-  body: string;
-  todos: Todo[];
-};
+/** Difyの結果から、画面で直せる中身だけを取り出す */
+export function draftOf(result: MinutesResult): MinutesDraft {
+  return {
+    title: result.title,
+    held_at: result.held_at,
+    meeting_type: result.meeting_type,
+    participants: result.participants,
+    decisions: result.decisions,
+    unresolved: result.unresolved,
+    body: result.body,
+    todos: result.todos,
+  };
+}
+
+export function isUndecided(todo: Todo): boolean {
+  return todo.assignee === UNDECIDED || todo.due === UNDECIDED;
+}
+
+/** 担当者の選択肢：未定、メンバー表のフルネーム、議事録に出てきたメンバー表にいない人（お客さんなど） */
+export function assigneeOptions(
+  members: Member[],
+  draft: Pick<MinutesDraft, "todos" | "participants">,
+): string[] {
+  const names = members.map((m) => m.name);
+  const others = [
+    ...draft.todos.map((t) => t.assignee),
+    ...draft.participants,
+  ].filter((a) => a && a !== UNDECIDED && !names.includes(a));
+  return [UNDECIDED, ...names, ...new Set(others)];
+}
 
 /** 表のセル。改行と「|」は表を崩すので置き換える */
 function cell(text: string): string {

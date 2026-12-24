@@ -1,7 +1,7 @@
 // コードノードのテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { MEETING_TYPES } from "@/lib/meeting-types";
+import { meetingTypeSchema } from "@/schemas/minutes";
 import { loadCodeNode } from "@/dify/code-node";
 
 const vttClean = loadCodeNode("vtt_clean.js");
@@ -224,7 +224,7 @@ describe("本文を整える", () => {
 
 describe("テンプレートを選ぶ", () => {
   it("5つの会議の種類それぞれに、見出しのあるテンプレートがある", () => {
-    for (const type of MEETING_TYPES) {
+    for (const type of meetingTypeSchema.options) {
       const out = pickTemplate({ classified_type: type });
       assert.equal(out.meeting_type, type);
       assert.match(String(out.template), /^## /m, type);

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 会議一覧とメンバー表を"use cache"で持っておくため
+  cacheComponents: true,
+  partialPrefetching: true,
   // 開発サーバーの左下のボタンを出さない（紹介用の画面の撮影に写り込むため）
   devIndicators: false,
   // Tailwind CSSを、Next.jsのビルド（Turbopack）でCSSに変換する

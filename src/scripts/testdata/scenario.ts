@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { MEETING_TYPES } from "@/lib/meeting-types";
+import { meetingTypeSchema } from "@/schemas/minutes";
 
 export const ROOT = join(import.meta.dirname, "../../..");
 export const SCENARIO_DIR = join(ROOT, "testdata/scenarios");
@@ -24,7 +24,7 @@ const todoSchema = z.object({
 export const scenarioSchema = z.object({
   id: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
   pattern: z.string().min(1),
-  meeting_type: z.enum(MEETING_TYPES),
+  meeting_type: meetingTypeSchema,
   title: z.string().min(1),
   held_at: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/),
   // 話す人（呼ばれ方。src/data/members.jsonのcall）

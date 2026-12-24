@@ -1,28 +1,26 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
-import { warmHistory } from "@/lib/history-source";
-import { gasConfigured, loadMembers } from "@/lib/member-source";
-import { MinutesApp } from "@/app/minutes-app";
+import { MinutesApp } from "@/components/minutes/minutes-app";
+import { gasConfigured } from "@/config/env";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
+import { todayJst } from "@/lib/dates";
+import { prefetchHistory } from "@/queries/history";
+import { getMembers } from "@/queries/members";
 
-/** 日本時間の今日（YYYY-MM-DD） */
-function todayJst(): string {
-  return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-}
+export const metadata: Metadata = {
+  title: `議事録・タスク自動化 | ${SITE_NAME}`,
+  description: SITE_DESCRIPTION,
+};
 
 export default async function Home() {
   // メンバー表・GASの設定・今日の日付を、ビルドのときではなく開くたびに読む
   await connection();
-  // 「これまでの議事録」をすぐ開けるよう、会議一覧を裏で読み始めておく
-  if (gasConfigured()) warmHistory();
-  const source = await loadMembers();
-  const memberNote =
-    source.warning ??
-    (source.from === "file"
-      ? "メンバー表は初期値（src/data/members.json）を使っています。GASを設定すると、スプレッドシートのメンバー表を使います"
-      : undefined);
+  prefetchHistory();
+  const source = await getMembers();
   return (
     <MinutesApp
       members={source.members}
-      memberNote={memberNote}
+      memberNote={source.note}
       gasReady={gasConfigured()}
       today={todayJst()}
     />

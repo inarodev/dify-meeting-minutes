@@ -4,7 +4,7 @@
 //   3. 会議の種類を判定し、種類ごとのテンプレートを選ぶ
 //   4. 議事録とToDoを、2つのLLMで同時に作る
 //   5. コードノードで1つの議事録にまとめ、JSONで返す（書き込みは、人が確認したあとにNext.jsからGASで行う）
-import { MEETING_TYPES } from "@/lib/meeting-types";
+import { meetingTypeSchema } from "@/schemas/minutes";
 import {
   aggregator,
   codeNode,
@@ -300,7 +300,7 @@ export function buildWorkflow() {
         prompt("classify.md"),
         "メンバー表（社内の人）：\n{{#prepare.members_text#}}\n\n会議の記録（冒頭）：\n{{#prepare.head#}}",
         schema.object({
-          meeting_type: schema.string("会議の種類", MEETING_TYPES),
+          meeting_type: schema.string("会議の種類", meetingTypeSchema.options),
           reason: schema.string("選んだ理由（1文）"),
         }),
       ),

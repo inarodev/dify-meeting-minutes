@@ -1,6 +1,6 @@
 // 評価の対応づけ。正解のToDo・決定事項と、Difyが出したものの「どれとどれが同じ内容か」をGeminiに判断させる。
 // 言い回しが違っても同じ作業なら同じとみなすため、文字列の一致では比べない
-import type { MinutesResult } from "@/lib/minutes-result";
+import type { MinutesResult } from "@/schemas/minutes";
 import { generateJson } from "@/scripts/lib/gemini";
 import type { Scenario } from "@/scripts/testdata/scenario";
 import type { Matching } from "@/scripts/eval/score";

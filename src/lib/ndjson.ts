@@ -1,7 +1,8 @@
-// 1行に1つのJSON（NDJSON）を読む。届く単位は行の途中で切れることがあるので、改行までためてから読む
-export async function* readNdjson<T>(
+// 1行に1つのJSON（NDJSON）を読む。届く単位は行の途中で切れることがあるので、改行までためてから読む。
+// 中身は使う側でZodで確かめる
+export async function* readNdjson(
   stream: ReadableStream<Uint8Array>,
-): AsyncGenerator<T> {
+): AsyncGenerator<unknown> {
   const decoder = new TextDecoder();
   const reader = stream.getReader();
   let buffer = "";
@@ -12,10 +13,10 @@ export async function* readNdjson<T>(
     while ((at = buffer.indexOf("\n")) !== -1) {
       const line = buffer.slice(0, at).trim();
       buffer = buffer.slice(at + 1);
-      if (line) yield JSON.parse(line) as T;
+      if (line) yield JSON.parse(line);
     }
     if (done) break;
   }
   buffer += decoder.decode();
-  if (buffer.trim()) yield JSON.parse(buffer) as T;
+  if (buffer.trim()) yield JSON.parse(buffer);
 }

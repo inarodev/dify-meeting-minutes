@@ -1,63 +1,36 @@
-// DifyのワークフローのAPIを呼ぶ（サーバー側だけで使う。APIキーをブラウザに出さないため）
+// サーバー側だけで使う（APIキーをブラウザに出さないため）。
 // 流れ：ファイルをアップロード（/files/upload）→ そのIDを入力に入れてワークフローを実行（/workflows/run）
+import "server-only";
+import type { DifyConfig } from "@/config/env";
 import { formatOf } from "@/lib/file-formats";
-
-export type DifyConfig = { baseUrl: string; apiKey: string };
-
-export function difyConfigFromEnv(
-  env: NodeJS.ProcessEnv = process.env,
-): DifyConfig {
-  const apiKey = env.DIFY_API_KEY;
-  if (!apiKey)
-    throw new Error("DIFY_API_KEYが設定されていません（.env.local）");
-  return {
-    baseUrl: (env.DIFY_API_BASE_URL || "https://api.dify.ai/v1").replace(
-      /\/$/,
-      "",
-    ),
-    apiKey,
-  };
-}
-
-export class DifyError extends Error {
-  // Node.jsでそのまま動かせるよう、コンストラクターの引数でプロパティを作る書き方は使わない
-  readonly status: number;
-  readonly code?: string;
-  constructor(message: string, status: number, code?: string) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+import {
+  difyErrorSchema,
+  type UploadedFile,
+  uploadedFileSchema,
+  type WorkflowEvent,
+  workflowEventSchema,
+} from "@/schemas/dify";
 
 async function check(res: Response): Promise<Response> {
   if (res.ok) return res;
   const body = await res.text();
-  let code: string | undefined;
-  let message = body;
-  try {
-    const json = JSON.parse(body) as { code?: string; message?: string };
-    code = json.code;
-    message = json.message ?? body;
-  } catch {
-    // JSONでなければ本文をそのまま使う
-  }
-  throw new DifyError(
+  const json = difyErrorSchema.safeParse(parseJson(body));
+  const code = json.data?.code;
+  const message = json.data?.message ?? body;
+  throw new Error(
     `Difyのエラー（${res.status}${code ? ` ${code}` : ""}）：${message}`,
-    res.status,
-    code,
   );
 }
 
-export type UploadedFile = {
-  id: string;
-  name: string;
-  size: number;
-  extension: string;
-  mime_type: string;
-};
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
 
-/** ファイルをDifyにアップロードする。userは利用者を区別する文字列（ログで見分けるのに使う） */
+/** userは利用者を区別する文字列（Difyのログで見分けるのに使う） */
 export async function uploadFile(
   cfg: DifyConfig,
   data: Blob,
@@ -77,7 +50,11 @@ export async function uploadFile(
       body: form,
     }),
   );
-  return (await res.json()) as UploadedFile;
+  const parsed = uploadedFileSchema.safeParse(await res.json());
+  if (!parsed.success) {
+    throw new Error("Difyのアップロードの応答の形が想定と違います");
+  }
+  return parsed.data;
 }
 
 /** ワークフローの入力に入れるファイル（アップロード済みのもの） */
@@ -91,20 +68,8 @@ export function fileInput(uploaded: UploadedFile, fileName: string) {
   };
 }
 
-/** ストリーミングで届くイベント。eventはworkflow_started・node_started・node_finished・workflow_finishedなど */
-export type WorkflowEvent = {
-  event: string;
-  task_id?: string;
-  workflow_run_id?: string;
-  data?: Record<string, unknown>;
-  // event: "error"のとき
-  status?: number;
-  code?: string;
-  message?: string;
-};
-
 /**
- * Server-Sent Events（data: {...}の行と空行のくり返し）を、イベントのオブジェクトに分ける。
+ * Server-Sent Events（data: {...}の行と空行のくり返し）を、イベントに分ける。
  * 届く単位は行の途中で切れることがあるので、空行までためてから読む
  */
 export async function* parseSse(
@@ -126,12 +91,18 @@ export async function* parseSse(
         .filter((line) => line.startsWith("data:"))
         .map((line) => line.slice(5).trimStart())
         .join("\n");
-      if (data) yield JSON.parse(data) as WorkflowEvent;
+      if (!data) continue;
+      const parsed = workflowEventSchema.safeParse(parseJson(data));
+      if (!parsed.success) {
+        throw new Error(
+          `Difyのイベントの形が想定と違います：${data.slice(0, 200)}`,
+        );
+      }
+      yield parsed.data;
     }
   }
 }
 
-/** ワークフローをストリーミングで実行し、イベントを1つずつ返す */
 export async function* runWorkflow(
   cfg: DifyConfig,
   inputs: Record<string, unknown>,

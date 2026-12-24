@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   mockMinutesApi,
+  openUpload,
   RESULT,
   startWithText,
   SUCCESS,
@@ -8,7 +9,7 @@ import {
 
 test.describe("ファイルを選ぶ", () => {
   test("ファイルを選ぶまで「議事録を作る」は押せない", async ({ page }) => {
-    await page.goto("/");
+    await openUpload(page);
     await expect(
       page.getByRole("heading", {
         level: 1,
@@ -21,14 +22,12 @@ test.describe("ファイルを選ぶ", () => {
   });
 
   test("対応していない形式は、理由を出して受け付けない", async ({ page }) => {
-    await page.goto("/");
-    await page
-      .getByLabel("ファイルを選ぶ")
-      .setInputFiles({
-        name: "photo.png",
-        mimeType: "image/png",
-        buffer: Buffer.from("x"),
-      });
+    await openUpload(page);
+    await page.getByLabel("ファイルを選ぶ").setInputFiles({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("x"),
+    });
     await expect(
       page.getByRole("alert").filter({ hasText: /./ }),
     ).toContainText("この形式は読み込めません");
@@ -38,14 +37,12 @@ test.describe("ファイルを選ぶ", () => {
   });
 
   test("選んだファイルの名前と種類を出す", async ({ page }) => {
-    await page.goto("/");
-    await page
-      .getByLabel("ファイルを選ぶ")
-      .setInputFiles({
-        name: "zoom.vtt",
-        mimeType: "text/vtt",
-        buffer: Buffer.from("WEBVTT"),
-      });
+    await openUpload(page);
+    await page.getByLabel("ファイルを選ぶ").setInputFiles({
+      name: "zoom.vtt",
+      mimeType: "text/vtt",
+      buffer: Buffer.from("WEBVTT"),
+    });
     await expect(page.getByText("zoom.vtt")).toBeVisible();
     await expect(page.getByText("字幕（Zoom・Teams）")).toBeVisible();
     await expect(

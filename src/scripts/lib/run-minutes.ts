@@ -1,16 +1,9 @@
 // ファイルを1つDifyの本番のワークフローに流し、結果を受け取る（評価スクリプトで使う）
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import {
-  type DifyConfig,
-  fileInput,
-  runWorkflow,
-  uploadFile,
-} from "@/lib/dify";
-import {
-  type WorkflowResult,
-  workflowResultSchema,
-} from "@/lib/minutes-result";
+import type { DifyConfig } from "@/config/env";
+import { fileInput, runWorkflow, uploadFile } from "@/lib/dify";
+import { type WorkflowResult, workflowOutputSchema } from "@/schemas/minutes";
 
 export type RunInfo = {
   result: WorkflowResult;
@@ -72,7 +65,7 @@ export async function runMinutes(
       `ワークフローが失敗しました（${finished.status}）：${finished.error ?? ""}`,
     );
   }
-  const parsed = workflowResultSchema.safeParse(finished.outputs);
+  const parsed = workflowOutputSchema.safeParse(finished.outputs);
   if (!parsed.success) {
     throw new Error(
       `結果の形が想定と違います：${parsed.error.message}\n${JSON.stringify(finished.outputs).slice(0, 500)}`,

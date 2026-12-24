@@ -1,20 +1,16 @@
 // 進み具合の表示。Difyのノードを、画面に出す段階にまとめる
 import type { FileKind } from "@/lib/file-formats";
-
-export type StageKey =
-  "upload" | "read" | "speakers" | "classify" | "write" | "finish";
+import type { StageKey } from "@/schemas/minutes";
 
 export type Stage = { key: StageKey; label: string };
 
 /** ファイルの種類ごとの段階（音声だけ「話者の名前をそろえる」がある） */
 export function stagesFor(kind: FileKind): Stage[] {
+  const isAudio = kind === "audio";
   return [
     { key: "upload", label: "ファイルを送る" },
-    {
-      key: "read",
-      label: kind === "audio" ? "音声を文字に起こす" : "文字を取り出す",
-    },
-    ...(kind === "audio"
+    { key: "read", label: isAudio ? "音声を文字に起こす" : "文字を取り出す" },
+    ...(isAudio
       ? [{ key: "speakers" as const, label: "話者の名前をそろえる" }]
       : []),
     { key: "classify", label: "会議の種類を判定する" },
@@ -49,9 +45,11 @@ export function stageOfNode(nodeId: string): StageKey | undefined {
   return NODE_STAGE[nodeId];
 }
 
-/** 画面とRoute Handlerのあいだで送るイベント（1行に1つのJSON） */
-export type ProgressEvent =
-  | { type: "stage"; stage: StageKey }
-  | { type: "retry"; stage: StageKey; message: string }
-  | { type: "result"; result: unknown; seconds: number }
-  | { type: "error"; message: string };
+export type StepState = "done" | "current" | "todo";
+
+/** 手順の何番目かと、いまの番号から、済み・いま・まだのどれかを返す */
+export function stepStateOf(index: number, current: number): StepState {
+  if (index < current) return "done";
+  if (index === current) return "current";
+  return "todo";
+}

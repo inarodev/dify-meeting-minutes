@@ -26,9 +26,24 @@ export const SUCCESS: Event[] = [
   { type: "result", result: RESULT, seconds: 12 },
 ];
 
+/**
+ * 「ファイルを選ぶ」画面を開き、Reactが動き出すまで待つ。
+ * 画面の中身はあとから流れてくるので、Reactが動く前にファイルを選ぶと、選んだことが伝わらない
+ */
+export async function openUpload(page: Page) {
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[type="file"]');
+    return (
+      input !== null &&
+      Object.keys(input).some((key) => key.startsWith("__reactProps"))
+    );
+  });
+}
+
 /** テキストのファイルを選んで「議事録を作る」を押す */
 export async function startWithText(page: Page) {
-  await page.goto("/");
+  await openUpload(page);
   await page.getByLabel("ファイルを選ぶ").setInputFiles({
     name: "meeting.txt",
     mimeType: "text/plain",

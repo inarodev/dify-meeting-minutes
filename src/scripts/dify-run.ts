@@ -3,12 +3,8 @@
 // 結果のJSONはreports/dify-run/に保存する（コミットしない）
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import {
-  difyConfigFromEnv,
-  fileInput,
-  runWorkflow,
-  uploadFile,
-} from "@/lib/dify";
+import { difyConfigFromEnv } from "@/config/env";
+import { fileInput, runWorkflow, uploadFile } from "@/lib/dify";
 
 const REPORT_DIR = join(import.meta.dirname, "../../reports/dify-run");
 const USER = "dify-run-script";

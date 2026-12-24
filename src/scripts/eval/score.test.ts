@@ -1,7 +1,7 @@
 // 評価の採点のテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { MinutesResult } from "@/lib/minutes-result";
+import type { MinutesResult } from "@/schemas/minutes";
 import type { Scenario } from "@/scripts/testdata/scenario";
 import { cleanPairs, ratio, score, summarize } from "@/scripts/eval/score";
 

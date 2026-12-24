@@ -1,6 +1,6 @@
 // テスト用の会議のシナリオ（9パターン）。HANDOFF.mdの「テストデータの自動生成と評価」の表に、会議の種類を割り当てた。
 // 台本と正解データは、これを元にGeminiが作る（scripts/testdata/generate.ts）
-import type { MeetingType } from "@/lib/meeting-types";
+import type { MeetingType } from "@/schemas/minutes";
 
 export type Pattern = {
   id: string;
