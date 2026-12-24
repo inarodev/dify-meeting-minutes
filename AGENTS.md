@@ -51,9 +51,17 @@
 
 - UIライブラリ：なし
 - デザインのデータはない。今の見た目を正とし、変えるときは報告する。セクションに英語の見出しは付けない（404とエラーのページには付ける）
+- デプロイせず、ローカルで動かす。公開するURLがないので、`metadataBase`・`alternates.canonical`・`openGraph`・`twitter`・JSON-LD・`sitemap.ts`・`robots.ts`は置かず、全ページをnoindexにする。フッターに載せる内容がないので、`<footer>`も置かない
+- 議事録を作る画面は、1ページの中で「ファイルを選ぶ → AIが作る → 確認・修正 → 登録」と進む。ページの幅と左右の余白は`src/app/layout.tsx`の`<main>`の`Container`が持ち、画面の中の見出し（`h2`）のあるまとまりは`Section`（`Container`を持たない）にする
+- 登録の完了は、別のページにせず同じ画面の中で出す。そのため`registerMinutesAction`は、成功したときに結果（ドキュメントのURLと件数）も返す（`src/types/action-state.ts`の`RegisterActionState`）
+- 確認・修正の画面で直した議事録は、項目が多く入れ子なので、JSONにしてhiddenの入力欄で送る
+- 議事録の作成（`src/app/api/minutes/route.ts`）は、Difyの進み具合を流しながら返すので、Server ActionsではなくRoute Handlerにする
+- 議事録のMarkdownの組み立ては、`dify/code/assemble.js`と`src/lib/minutes.ts`の2か所にある（画面で直したあとに作り直すため）。片方を変えたら、もう片方も同じに直す（同じになることを`src/lib/minutes.test.ts`で確かめている）
 - `dify/`には、Difyに読み込ませるものだけを置く（プロンプト、議事録のテンプレート、コードノードのJavaScript、生成したDSL）。コードノードはDifyがJavaScriptしか動かせないので`.js`のままにする。整形すると中身が変わり、Difyへの読み込み直しが要るので、`dify/`は整形しない
-- `dify/prompts/`・`dify/templates/`・`dify/code/`を変えたら`npm run build:dify`でDSLを作り直し、Difyへの読み込み直しが要ることを報告する
-- `gas/`には、GASに送るコードだけを置く。GASで動かすので`.js`のままにし、整形しない。変えたら`npm run gas:push`が要ることを報告する（claspのログインとGoogleの承認は本人が行う）
+- `dify/prompts/`・`dify/templates/`・`dify/code/`・`src/dify/`を変えたら`npm run build:dify`でDSLを作り直し、Difyへの読み込み直しが要ることを報告する
+- `gas/`には、GASに送るコードだけを置く。GASで動かすので`.js`のままにし、整形しない。変えたら`npm run gas:push`が要ることを報告する（claspのログインとGoogleの承認は本人が行う）。`gas/members.js`は`src/data/members.json`から`npm run build:gas`で作る
+- `src/scripts/`は、Node.jsで直接動かす（`node --import ./src/scripts/module-hooks.ts`で`@/`を読めるようにする）。`npm run`のコマンドから呼ぶ
+- `testdata/scenarios/`は、評価に使う会議の台本と正解データ（コードではないので`src/`の外に置く）
 - リポジトリは公開する。シークレットと実在の個人情報を入れない。ダミーのメールアドレスは`example.com`にする
 - 本物の会議のデータは使わない（無料枠のGeminiは、入力が学習に使われることがある）。テストとデモは、`testdata/scenarios/`の架空の会議だけで行う
 
