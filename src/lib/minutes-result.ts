@@ -46,8 +46,14 @@ export const unreadableResultSchema = z
     read_status: z.literal("empty"),
     read_char_count: z.number().nullish(),
   })
-  .transform((r) => ({ status: "empty" as const, charCount: r.read_char_count ?? 0 }));
+  .transform((r) => ({
+    status: "empty" as const,
+    charCount: r.read_char_count ?? 0,
+  }));
 
-export const workflowResultSchema = z.union([minutesResultSchema, unreadableResultSchema]);
+export const workflowResultSchema = z.union([
+  minutesResultSchema,
+  unreadableResultSchema,
+]);
 
 export type WorkflowResult = z.infer<typeof workflowResultSchema>;

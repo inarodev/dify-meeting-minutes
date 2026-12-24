@@ -3,7 +3,10 @@ export type Pcm = { sampleRate: number; samples: Int16Array };
 
 /** WAVのファイルを読む。チャンク（fmt・data以外にFLLRなどが入ることがある）を順に探す */
 export function readWav(buf: Buffer): Pcm {
-  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE") {
+  if (
+    buf.toString("ascii", 0, 4) !== "RIFF" ||
+    buf.toString("ascii", 8, 12) !== "WAVE"
+  ) {
     throw new Error("WAVのファイルではありません");
   }
   let offset = 12;
@@ -19,15 +22,21 @@ export function readWav(buf: Buffer): Pcm {
       channels = buf.readUInt16LE(body + 2);
       sampleRate = buf.readUInt32LE(body + 4);
       bits = buf.readUInt16LE(body + 14);
-      if (format !== 1 || bits !== 16) throw new Error(`16ビットのPCMだけ読めます（format ${format}, ${bits}ビット）`);
+      if (format !== 1 || bits !== 16)
+        throw new Error(
+          `16ビットのPCMだけ読めます（format ${format}, ${bits}ビット）`,
+        );
     } else if (id === "data") {
       if (!sampleRate) throw new Error("fmtチャンクがdataより後にあります");
-      const frames = Math.floor(Math.min(size, buf.length - body) / 2 / channels);
+      const frames = Math.floor(
+        Math.min(size, buf.length - body) / 2 / channels,
+      );
       const samples = new Int16Array(frames);
       // ステレオなら左右の平均にする
       for (let i = 0; i < frames; i++) {
         let sum = 0;
-        for (let c = 0; c < channels; c++) sum += buf.readInt16LE(body + (i * channels + c) * 2);
+        for (let c = 0; c < channels; c++)
+          sum += buf.readInt16LE(body + (i * channels + c) * 2);
         samples[i] = Math.round(sum / channels);
       }
       return { sampleRate, samples };
@@ -57,13 +66,17 @@ export function writeWav({ sampleRate, samples }: Pcm): Buffer {
   return buf;
 }
 
-export const silence = (sampleRate: number, ms: number) => new Int16Array(Math.round((sampleRate * ms) / 1000));
+export const silence = (sampleRate: number, ms: number) =>
+  new Int16Array(Math.round((sampleRate * ms) / 1000));
 
-export const durationMs = (samples: Int16Array, sampleRate: number) => Math.round((samples.length * 1000) / sampleRate);
+export const durationMs = (samples: Int16Array, sampleRate: number) =>
+  Math.round((samples.length * 1000) / sampleRate);
 
 /** 音量を変える（はみ出した値は上限・下限で止める） */
 export function gain(samples: Int16Array, factor: number): Int16Array {
-  return samples.map((s) => Math.max(-32768, Math.min(32767, Math.round(s * factor))));
+  return samples.map((s) =>
+    Math.max(-32768, Math.min(32767, Math.round(s * factor))),
+  );
 }
 
 export function concat(parts: Int16Array[]): Int16Array {

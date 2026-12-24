@@ -1,15 +1,52 @@
 {
   "company": "SAMPLE CREATIVE（架空のWeb制作会社）",
   "members": [
-    { "name": "青木 美咲", "call": "青木", "role": "ディレクター", "voice": "Kyoko" },
-    { "name": "石川 健太", "call": "石川", "role": "エンジニア", "voice": "Eddy" },
-    { "name": "上田 直子", "call": "上田", "role": "デザイナー", "voice": "Flo" },
+    {
+      "name": "青木 美咲",
+      "call": "青木",
+      "role": "ディレクター",
+      "voice": "Kyoko"
+    },
+    {
+      "name": "石川 健太",
+      "call": "石川",
+      "role": "エンジニア",
+      "voice": "Eddy"
+    },
+    {
+      "name": "上田 直子",
+      "call": "上田",
+      "role": "デザイナー",
+      "voice": "Flo"
+    },
     { "name": "遠藤 拓海", "call": "遠藤", "role": "営業", "voice": "Reed" },
-    { "name": "小野 さくら", "call": "小野", "role": "マーケティング", "voice": "Sandy" },
-    { "name": "加藤 修", "call": "加藤", "role": "マネージャー", "voice": "Rocko" }
+    {
+      "name": "小野 さくら",
+      "call": "小野",
+      "role": "マーケティング",
+      "voice": "Sandy"
+    },
+    {
+      "name": "加藤 修",
+      "call": "加藤",
+      "role": "マネージャー",
+      "voice": "Rocko"
+    }
   ],
   "guests": [
-    { "name": "佐々木 由美", "call": "佐々木", "company": "株式会社サンプル物産（架空）", "role": "販促担当", "voice": "Shelley" },
-    { "name": "中村 浩二", "call": "中村", "company": "株式会社サンプル物産（架空）", "role": "マネージャー", "voice": "Grandpa" }
+    {
+      "name": "佐々木 由美",
+      "call": "佐々木",
+      "company": "株式会社サンプル物産（架空）",
+      "role": "販促担当",
+      "voice": "Shelley"
+    },
+    {
+      "name": "中村 浩二",
+      "call": "中村",
+      "company": "株式会社サンプル物産（架空）",
+      "role": "マネージャー",
+      "voice": "Grandpa"
+    }
   ]
 }

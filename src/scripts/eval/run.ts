@@ -9,7 +9,13 @@ import { join } from "node:path";
 import { difyConfigFromEnv } from "@/lib/dify";
 import { membersForDify } from "@/lib/members";
 import { runMinutes } from "@/scripts/lib/run-minutes";
-import { loadPeople, loadScenario, OUT_DIR, ROOT, scenarioIds } from "@/scripts/testdata/scenario";
+import {
+  loadPeople,
+  loadScenario,
+  OUT_DIR,
+  ROOT,
+  scenarioIds,
+} from "@/scripts/testdata/scenario";
 import { judge } from "@/scripts/eval/judge";
 import { detail, mark, type Row, summaryMarkdown } from "@/scripts/eval/report";
 import { score } from "@/scripts/eval/score";
@@ -34,10 +40,19 @@ function parseArgs(argv: string[]) {
     if (argv[i] === "--format") formats.push(argv[++i] ?? "");
     else ids.push(argv[i]!);
   }
-  const fmt = formats.includes("all") ? FORMATS : formats.length ? formats : ["audio.mp3"];
-  for (const f of fmt) if (!FORMATS.includes(f)) throw new Error(`知らない形式です：${f}（${FORMATS.join("、")}）`);
+  const fmt = formats.includes("all")
+    ? FORMATS
+    : formats.length
+      ? formats
+      : ["audio.mp3"];
+  for (const f of fmt)
+    if (!FORMATS.includes(f))
+      throw new Error(`知らない形式です：${f}（${FORMATS.join("、")}）`);
   // 動作確認用の短い会議（00-probe）は、指定したときだけ使う
-  return { formats: fmt, ids: ids.length ? ids : scenarioIds().filter((id) => id !== "00-probe") };
+  return {
+    formats: fmt,
+    ids: ids.length ? ids : scenarioIds().filter((id) => id !== "00-probe"),
+  };
 }
 
 const { formats, ids } = parseArgs(process.argv.slice(2));
@@ -48,10 +63,15 @@ const guests = new Map(people.guests.map((g) => [g.name, g.call]));
 // 用語・参加者のメモ：画面で人が書くのと同じ程度の内容（自社名と、その会議に出ている社外の人）
 const glossaryFor = (speakers: string[]) => {
   const own = `自社：${people.company.replace(/（.*?）/g, "")}`;
-  const outside = people.guests.filter((g) => speakers.includes(g.call)).map((g) => `${(g.company ?? "").replace(/（.*?）/g, "")}の${g.name}さん`);
+  const outside = people.guests
+    .filter((g) => speakers.includes(g.call))
+    .map((g) => `${(g.company ?? "").replace(/（.*?）/g, "")}の${g.name}さん`);
   return [own, ...outside].join("\n");
 };
-const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" }).replace(/[-:]/g, "").replace(" ", "-");
+const stamp = new Date()
+  .toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" })
+  .replace(/[-:]/g, "")
+  .replace(" ", "-");
 const dir = join(ROOT, "reports/eval", stamp);
 mkdirSync(dir, { recursive: true });
 
@@ -64,11 +84,29 @@ for (const id of ids) {
     rows.push(row);
     process.stdout.write(`${id} ${format}：`);
     try {
-      if (!existsSync(path)) throw new Error(`ファイルがありません。先にnpm run testdata:render -- ${id}を実行してください`);
-      row.run = await runMinutes(cfg, path, { members, meetingDate: scenario.held_at.slice(0, 10), glossary: glossaryFor(scenario.speakers) }, USER);
-      if (row.run.result.status !== "ok") throw new Error("文字を読み取れなかった（status: empty）");
+      if (!existsSync(path))
+        throw new Error(
+          `ファイルがありません。先にnpm run testdata:render -- ${id}を実行してください`,
+        );
+      row.run = await runMinutes(
+        cfg,
+        path,
+        {
+          members,
+          meetingDate: scenario.held_at.slice(0, 10),
+          glossary: glossaryFor(scenario.speakers),
+        },
+        USER,
+      );
+      if (row.run.result.status !== "ok")
+        throw new Error("文字を読み取れなかった（status: empty）");
       const result = row.run.result;
-      row.score = score(scenario, result, await judge(scenario, result), guests);
+      row.score = score(
+        scenario,
+        result,
+        await judge(scenario, result),
+        guests,
+      );
       writeFileSync(join(dir, `${id}__${format}.md`), detail(row, result));
       const s = row.score;
       console.log(
@@ -84,7 +122,19 @@ for (const id of ids) {
 writeFileSync(join(dir, "summary.md"), summaryMarkdown(rows, stamp));
 writeFileSync(
   join(dir, "results.json"),
-  JSON.stringify(rows.map((r) => ({ id: r.id, format: r.format, run: r.run, score: r.score, error: r.error })), null, 2),
+  JSON.stringify(
+    rows.map((r) => ({
+      id: r.id,
+      format: r.format,
+      run: r.run,
+      score: r.score,
+      error: r.error,
+    })),
+    null,
+    2,
+  ),
 );
-console.log(`\n${summaryMarkdown(rows, stamp).split("\n").slice(2, 15).join("\n")}`);
+console.log(
+  `\n${summaryMarkdown(rows, stamp).split("\n").slice(2, 15).join("\n")}`,
+);
 console.log(`\n詳しい結果：reports/eval/${stamp}/`);

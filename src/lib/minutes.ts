@@ -17,22 +17,40 @@ export type MinutesDraft = {
 
 /** 表のセル。改行と「|」は表を崩すので置き換える */
 function cell(text: string): string {
-  return String(text || "").replace(/\r?\n/g, " ").replace(/\|/g, "／");
+  return String(text || "")
+    .replace(/\r?\n/g, " ")
+    .replace(/\|/g, "／");
 }
 
 function todoTable(todos: Todo[]): string {
   if (!todos.length) return "なし";
-  return ["| ToDo | 担当者 | 期限 | 関連する議題 |", "| --- | --- | --- | --- |"]
-    .concat(todos.map((t) => "| " + [t.task, t.assignee, t.due, t.topic].map(cell).join(" | ") + " |"))
+  return [
+    "| ToDo | 担当者 | 期限 | 関連する議題 |",
+    "| --- | --- | --- | --- |",
+  ]
+    .concat(
+      todos.map(
+        (t) =>
+          "| " +
+          [t.task, t.assignee, t.due, t.topic].map(cell).join(" | ") +
+          " |",
+      ),
+    )
     .join("\n");
 }
 
 /** 「確認が必要な事項」（未定の担当者・期限と、結論が出ていない話題） */
-export function reviewItems(draft: Pick<MinutesDraft, "todos" | "unresolved">): string[] {
+export function reviewItems(
+  draft: Pick<MinutesDraft, "todos" | "unresolved">,
+): string[] {
   const review: string[] = [];
   for (const t of draft.todos) {
-    if (t.assignee === UNDECIDED) review.push("担当者が決まっていない：" + t.task);
-    if (t.due === UNDECIDED) review.push("期限が決まっていない：" + t.task + "（担当：" + t.assignee + "）");
+    if (t.assignee === UNDECIDED)
+      review.push("担当者が決まっていない：" + t.task);
+    if (t.due === UNDECIDED)
+      review.push(
+        "期限が決まっていない：" + t.task + "（担当：" + t.assignee + "）",
+      );
   }
   for (const u of draft.unresolved) review.push("結論が出ていない：" + u);
   return review;
@@ -63,7 +81,8 @@ export function renderMinutes(draft: MinutesDraft): string {
     "",
     "- 日時：" + draft.held_at,
     "- 会議の種類：" + draft.meeting_type,
-    "- 参加者：" + (draft.participants.length ? draft.participants.join("、") : "不明"),
+    "- 参加者：" +
+      (draft.participants.length ? draft.participants.join("、") : "不明"),
     "",
     draft.body,
     "",

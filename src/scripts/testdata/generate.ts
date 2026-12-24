@@ -6,7 +6,15 @@ import { join } from "node:path";
 import { loadCodeNode } from "@/dify/code-node";
 import { generateJson } from "@/scripts/lib/gemini";
 import { PATTERNS, type Pattern } from "@/scripts/testdata/patterns";
-import { checkScenario, loadPeople, peopleByCall, type Scenario, SCENARIO_DIR, scenarioSchema, UNDECIDED } from "@/scripts/testdata/scenario";
+import {
+  checkScenario,
+  loadPeople,
+  peopleByCall,
+  type Scenario,
+  SCENARIO_DIR,
+  scenarioSchema,
+  UNDECIDED,
+} from "@/scripts/testdata/scenario";
 
 // 無料枠で使えるうち、性能の高いモデル（無料枠は1日20回ほど。9本なら足りる）
 const MODEL = process.env.TESTDATA_MODEL || "gemini-3.8-flash";
@@ -54,7 +62,11 @@ const GENERATED_SCHEMA = {
           type: "array",
           items: {
             type: "object",
-            properties: { task: { type: "string" }, assignee: { type: "string" }, due: { type: "string" } },
+            properties: {
+              task: { type: "string" },
+              assignee: { type: "string" },
+              due: { type: "string" },
+            },
             required: ["task", "assignee", "due"],
             additionalProperties: false,
           },
@@ -79,9 +91,14 @@ function userPrompt(p: Pattern, problems: string[]): string {
     const x = byCall.get(call)!;
     return `- ${x.name}（呼ばれ方：${x.call}、${x.company ?? people.company}、${x.role}）`;
   });
-  const members = people.members.map((m) => `- ${m.name}（呼ばれ方：${m.call}、${m.role}）`);
+  const members = people.members.map(
+    (m) => `- ${m.name}（呼ばれ方：${m.call}、${m.role}）`,
+  );
   // 日付の早見表は、Difyのコードノード（本文を整える）と同じものを使う
-  const calendar = loadCodeNode("prepare.js")({ text: "", meeting_date: p.held_at.slice(0, 10) }).calendar as string;
+  const calendar = loadCodeNode("prepare.js")({
+    text: "",
+    meeting_date: p.held_at.slice(0, 10),
+  }).calendar as string;
   return [
     `会議の種類：${p.meeting_type}`,
     `テストで確かめること：${p.pattern}`,
@@ -99,7 +116,13 @@ function userPrompt(p: Pattern, problems: string[]): string {
     "",
     "台本に必ず入れること：",
     ...p.must.map((m) => `- ${m}`),
-    ...(problems.length ? ["", "前回の案には次の問題があったので、直してください：", ...problems.map((x) => `- ${x}`)] : []),
+    ...(problems.length
+      ? [
+          "",
+          "前回の案には次の問題があったので、直してください：",
+          ...problems.map((x) => `- ${x}`),
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -107,11 +130,14 @@ function userPrompt(p: Pattern, problems: string[]): string {
 function shapeProblems(s: Scenario): string[] {
   const problems: string[] = [];
   const chars = s.lines.reduce((n, l) => n + l.text.length, 0);
-  if (chars < 900 || chars > 2400) problems.push(`台本の合計が${chars}文字（1,200〜1,800文字にする）`);
+  if (chars < 900 || chars > 2400)
+    problems.push(`台本の合計が${chars}文字（1,200〜1,800文字にする）`);
   for (const call of s.speakers) {
-    if (s.lines.filter((l) => l.speaker === call).length < 2) problems.push(`${call}さんの発言が2回未満`);
+    if (s.lines.filter((l) => l.speaker === call).length < 2)
+      problems.push(`${call}さんの発言が2回未満`);
   }
-  if (/[「」『』（）()→※]/.test(s.lines.map((l) => l.text).join(""))) problems.push("台本に記号（かっこ・矢印など）が入っている");
+  if (/[「」『』（）()→※]/.test(s.lines.map((l) => l.text).join("")))
+    problems.push("台本に記号（かっこ・矢印など）が入っている");
   return problems;
 }
 
@@ -137,15 +163,24 @@ async function generate(p: Pattern) {
       lines: generated.lines,
       expected: generated.expected,
     });
-    problems = [...checkScenario(scenario, loadPeople()), ...shapeProblems(scenario)];
+    problems = [
+      ...checkScenario(scenario, loadPeople()),
+      ...shapeProblems(scenario),
+    ];
     const sec = Math.round((Date.now() - started) / 1000);
     if (!problems.length || attempt === MAX_TRIES) {
-      writeFileSync(join(SCENARIO_DIR, `${p.id}.json`), JSON.stringify(scenario, null, 2) + "\n");
+      writeFileSync(
+        join(SCENARIO_DIR, `${p.id}.json`),
+        JSON.stringify(scenario, null, 2) + "\n",
+      );
       const chars = scenario.lines.reduce((n, l) => n + l.text.length, 0);
       console.log(
         `  → ${scenario.lines.length}行・${chars}文字、決定事項${scenario.expected.decisions.length}・ToDo${scenario.expected.todos.length}（${sec}秒）`,
       );
-      if (problems.length) console.warn(`  ！問題が残っています（手で直す）：\n  - ${problems.join("\n  - ")}`);
+      if (problems.length)
+        console.warn(
+          `  ！問題が残っています（手で直す）：\n  - ${problems.join("\n  - ")}`,
+        );
       return;
     }
     console.warn(`  問題があったので作り直します：${problems.join("／")}`);
@@ -155,8 +190,11 @@ async function generate(p: Pattern) {
 const args = process.argv.slice(2);
 const force = args.includes("--force");
 const ids = args.filter((a) => !a.startsWith("--"));
-const targets = PATTERNS.filter((p) => (ids.length ? ids.includes(p.id) : true));
-if (ids.length && targets.length !== ids.length) throw new Error(`知らないIDがあります：${ids.join(", ")}`);
+const targets = PATTERNS.filter((p) =>
+  ids.length ? ids.includes(p.id) : true,
+);
+if (ids.length && targets.length !== ids.length)
+  throw new Error(`知らないIDがあります：${ids.join(", ")}`);
 
 for (const p of targets) {
   if (!force && existsSync(join(SCENARIO_DIR, `${p.id}.json`))) {

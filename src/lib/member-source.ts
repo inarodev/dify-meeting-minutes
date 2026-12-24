@@ -4,13 +4,18 @@ import data from "@/data/members.json";
 import { gasConfigFromEnv, listMembers } from "@/lib/gas";
 import type { Member } from "@/lib/members";
 
-export type MemberSource = { members: Member[]; from: "sheet" | "file"; warning?: string };
+export type MemberSource = {
+  members: Member[];
+  from: "sheet" | "file";
+  warning?: string;
+};
 
 export function gasConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(env.GAS_WEBAPP_URL && env.GAS_SHARED_SECRET);
 }
 
-const fileMembers = (): Member[] => data.members.map((m) => ({ name: m.name, call: m.call }));
+const fileMembers = (): Member[] =>
+  data.members.map((m) => ({ name: m.name, call: m.call }));
 
 // GASの呼び出しは1回に3秒ほどかかるので、メンバー表は5分のあいだサーバーのメモリに持っておく
 // （メンバー表はめったに変わらない。スプレッドシートで直したら、5分以内に反映される）
@@ -30,7 +35,11 @@ async function fetchMembers(): Promise<MemberSource> {
   try {
     const members = await listMembers(gasConfigFromEnv());
     if (members.length) return { members, from: "sheet" };
-    return { members: fileMembers(), from: "file", warning: "スプレッドシートのメンバー表が空なので、初期値を使います" };
+    return {
+      members: fileMembers(),
+      from: "file",
+      warning: "スプレッドシートのメンバー表が空なので、初期値を使います",
+    };
   } catch (error) {
     return {
       members: fileMembers(),

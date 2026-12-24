@@ -11,18 +11,30 @@ import { chromium } from "@playwright/test";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const args = process.argv.slice(2);
-const SCENARIO = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--file") ?? "02-restatement";
+const SCENARIO =
+  args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--file") ??
+  "02-restatement";
 const REVIEW_ONLY = args.includes("--review-only");
 const fileArg = args.indexOf("--file");
 const FILE_NAME = fileArg === -1 ? "audio.mp3" : args[fileArg + 1]!;
-const OUT = join(ROOT, "demo-output", SCENARIO === "02-restatement" ? "" : SCENARIO);
+const OUT = join(
+  ROOT,
+  "demo-output",
+  SCENARIO === "02-restatement" ? "" : SCENARIO,
+);
 const FILE = join(ROOT, `testdata/out/${SCENARIO}/${FILE_NAME}`);
-const scenario = JSON.parse(readFileSync(join(ROOT, `testdata/scenarios/${SCENARIO}.json`), "utf8")) as { held_at: string; speakers: string[] };
+const scenario = JSON.parse(
+  readFileSync(join(ROOT, `testdata/scenarios/${SCENARIO}.json`), "utf8"),
+) as { held_at: string; speakers: string[] };
 const MEETING_DATE = scenario.held_at.slice(0, 10);
 // 用語・参加者のメモ：社外の人が出る会議だけ書く（自社名はサーバーが足す）
-const people = JSON.parse(readFileSync(join(ROOT, "src/data/members.json"), "utf8")) as { guests: { name: string; call: string; company: string }[] };
+const people = JSON.parse(
+  readFileSync(join(ROOT, "src/data/members.json"), "utf8"),
+) as { guests: { name: string; call: string; company: string }[] };
 const outside = people.guests.filter((g) => scenario.speakers.includes(g.call));
-const GLOSSARY = outside.length ? `${outside[0]!.company.replace(/（.*?）/g, "")}の${outside.map((g) => `${g.call}さん`).join("、")}` : "";
+const GLOSSARY = outside.length
+  ? `${outside[0]!.company.replace(/（.*?）/g, "")}の${outside.map((g) => `${g.call}さん`).join("、")}`
+  : "";
 const VIEWPORT = { width: 1440, height: 900 };
 
 mkdirSync(OUT, { recursive: true });
@@ -35,7 +47,8 @@ const context = await browser.newContext({
   recordVideo: { dir: OUT, size: VIEWPORT },
 });
 const page = await context.newPage();
-const shot = (name: string) => page.screenshot({ path: join(OUT, `${name}.png`) });
+const shot = (name: string) =>
+  page.screenshot({ path: join(OUT, `${name}.png`) });
 const pause = (ms: number) => page.waitForTimeout(ms);
 
 await page.goto("http://localhost:3000/");
@@ -57,19 +70,30 @@ await page.getByText("会議の種類を判定する").waitFor();
 await pause(8000);
 await shot("03-progress");
 
-await page.getByRole("heading", { name: "確認して、登録します" }).waitFor({ timeout: 300_000 });
+await page
+  .getByRole("heading", { name: "確認して、登録します" })
+  .waitFor({ timeout: 300_000 });
 await pause(1500);
 await shot("04-review");
 // ToDoの一覧（未定の朱の印）が見える位置までスクロールして撮る
-await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24 }));
+await page
+  .getByRole("heading", { name: /^ToDo（/ })
+  .evaluate((el) =>
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + window.scrollY - 24,
+    }),
+  );
 await pause(800);
 await shot("04b-review-todos");
 
 // 未定のものを1つ直す（朱の印が消え、プレビューが変わるところを見せる）。担当者が未定ならメンバーを選び、なければ期限を入れる
-const undecidedAssignee = page.locator("select").filter({ has: page.locator("option:checked", { hasText: /^未定$/ }) });
+const undecidedAssignee = page
+  .locator("select")
+  .filter({ has: page.locator("option:checked", { hasText: /^未定$/ }) });
 const dateInputs = await page.locator('input[type="date"]').all();
 const emptyDates = [];
-for (const input of dateInputs) if ((await input.inputValue()) === "") emptyDates.push(input);
+for (const input of dateInputs)
+  if ((await input.inputValue()) === "") emptyDates.push(input);
 if (await undecidedAssignee.count()) {
   const select = undecidedAssignee.first();
   await select.scrollIntoViewIfNeeded();
@@ -92,7 +116,9 @@ if (REVIEW_ONLY) {
   process.exit(0);
 }
 
-await page.getByRole("button", { name: "Googleドキュメントとタスク表に登録する" }).click();
+await page
+  .getByRole("button", { name: "Googleドキュメントとタスク表に登録する" })
+  .click();
 await page.getByText("登録済み").waitFor({ timeout: 120_000 });
 await pause(1500);
 await shot("06-done");
@@ -104,6 +130,8 @@ await shot("07-history");
 
 await context.close();
 await browser.close();
-const video = readdirSync(OUT).find((f) => f.endsWith(".webm") && f !== "flow.webm");
+const video = readdirSync(OUT).find(
+  (f) => f.endsWith(".webm") && f !== "flow.webm",
+);
 if (video) renameSync(join(OUT, video), join(OUT, "flow.webm"));
 console.log(`書き出しました：${OUT}`);

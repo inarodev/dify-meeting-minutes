@@ -3,9 +3,16 @@ import type { People, Scenario } from "@/scripts/testdata/scenario";
 import { peopleByCall } from "@/scripts/testdata/scenario";
 
 /** 音声の中で、1行ずつ話し始めた時刻と話し終えた時刻（ミリ秒） */
-export type Timed = { speaker: string; name: string; text: string; startMs: number; endMs: number };
+export type Timed = {
+  speaker: string;
+  name: string;
+  text: string;
+  startMs: number;
+  endMs: number;
+};
 
-const fullName = (people: People, call: string) => peopleByCall(people).get(call)?.name ?? call;
+const fullName = (people: People, call: string) =>
+  peopleByCall(people).get(call)?.name ?? call;
 
 function header(s: Scenario, people: People): string[] {
   const names = s.speakers.map((call) => fullName(people, call)).join("、");
@@ -14,13 +21,28 @@ function header(s: Scenario, people: People): string[] {
 
 /** メモ帳で書いたような文字起こし。会議名・日時・参加者の見出しと、「名前：発言」の行 */
 export function toTxt(s: Scenario, people: People): string {
-  return [...header(s, people), "", ...s.lines.map((l) => `${l.speaker}：${l.text}`)].join("\n") + "\n";
+  return (
+    [
+      ...header(s, people),
+      "",
+      ...s.lines.map((l) => `${l.speaker}：${l.text}`),
+    ].join("\n") + "\n"
+  );
 }
 
 export function toMarkdown(s: Scenario, people: People): string {
   const [, date, members] = header(s, people);
   const lines = s.lines.map((l) => `**${l.speaker}**：${l.text}`);
-  return [`# ${s.title}`, "", `- ${date}`, `- ${members}`, "", "## 発言", "", ...lines.flatMap((l) => [l, ""])].join("\n");
+  return [
+    `# ${s.title}`,
+    "",
+    `- ${date}`,
+    `- ${members}`,
+    "",
+    "## 発言",
+    "",
+    ...lines.flatMap((l) => [l, ""]),
+  ].join("\n");
 }
 
 /** 00:01:02.345の形 */
@@ -34,11 +56,17 @@ export function vttTime(ms: number): string {
 
 /** 1行の発言を文（。？！）ごとに分け、話している時間を文字数で割り振る。字幕は文ごとに出るため */
 export function splitCues(line: Timed): Timed[] {
-  const sentences = line.text.match(/[^。？！?!]+[。？！?!]?/g)?.map((t) => t.trim()).filter(Boolean) ?? [line.text];
+  const sentences = line.text
+    .match(/[^。？！?!]+[。？！?!]?/g)
+    ?.map((t) => t.trim())
+    .filter(Boolean) ?? [line.text];
   const total = sentences.reduce((n, t) => n + t.length, 0);
   let at = line.startMs;
   return sentences.map((text, i) => {
-    const end = i === sentences.length - 1 ? line.endMs : at + Math.round(((line.endMs - line.startMs) * text.length) / total);
+    const end =
+      i === sentences.length - 1
+        ? line.endMs
+        : at + Math.round(((line.endMs - line.startMs) * text.length) / total);
     const cue = { ...line, text, startMs: at, endMs: end };
     at = end;
     return cue;
@@ -60,12 +88,15 @@ export function toVtt(timed: Timed[], style: "zoom" | "teams"): string {
   return ["WEBVTT", "", ...blocks.flatMap((b) => [b, ""])].join("\n");
 }
 
-const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeHtml = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Word（docx）とPDFの元にするHTML */
 export function toHtml(s: Scenario, people: People): string {
   const [, date, members] = header(s, people);
-  const lines = s.lines.map((l) => `<p><b>${escapeHtml(l.speaker)}</b>：${escapeHtml(l.text)}</p>`);
+  const lines = s.lines.map(
+    (l) => `<p><b>${escapeHtml(l.speaker)}</b>：${escapeHtml(l.text)}</p>`,
+  );
   return [
     "<!DOCTYPE html>",
     '<html lang="ja"><head><meta charset="utf-8">',

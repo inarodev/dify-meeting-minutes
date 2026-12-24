@@ -16,12 +16,19 @@ type EdgeSpec = { source: string; sourceHandle: string; target: string };
 // GeminiはDifyのプラグイン（langgenius/gemini）。Gemini 3系は考える深さ（thinking_level）を選ぶ
 const GEMINI = "langgenius/gemini/google";
 export function gemini(name: string, params: Record<string, unknown> = {}) {
-  return { provider: GEMINI, name, mode: "chat", completion_params: { thinking_level: "Minimal", ...params } };
+  return {
+    provider: GEMINI,
+    name,
+    mode: "chat",
+    completion_params: { thinking_level: "Minimal", ...params },
+  };
 }
 
 /** 同じ名前からは毎回同じIDを作る（DSLを作り直しても差分が出ないようにするため） */
 export function stableId(name: string): string {
-  const h = createHash("sha256").update(`dify-meeting-minutes:${name}`).digest("hex");
+  const h = createHash("sha256")
+    .update(`dify-meeting-minutes:${name}`)
+    .digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
@@ -56,12 +63,14 @@ export function start(title: string, variables: StartVariable[]) {
       options: [],
       allowed_file_types: v.allowed_file_types ?? [],
       allowed_file_extensions: [],
-      allowed_file_upload_methods: v.type === "file" ? ["local_file", "remote_url"] : [],
+      allowed_file_upload_methods:
+        v.type === "file" ? ["local_file", "remote_url"] : [],
     })),
   };
 }
 
-export type OutputType = "string" | "number" | "object" | "array[string]" | "array[object]";
+export type OutputType =
+  "string" | "number" | "object" | "array[string]" | "array[object]";
 
 /**
  * コードノード。出力の名前は、main()を空の入力で実行して取り出す（コードと宣言を必ずそろえるため）。
@@ -85,7 +94,12 @@ export function codeNode(
       value_selector,
       value_type: types[variable] ?? "string",
     })),
-    outputs: Object.fromEntries(outputs.map((name) => [name, { type: types[name] ?? "string", children: null }])),
+    outputs: Object.fromEntries(
+      outputs.map((name) => [
+        name,
+        { type: types[name] ?? "string", children: null },
+      ]),
+    ),
   };
 }
 
@@ -146,8 +160,18 @@ export function llm(title: string, model: Model, system: string, user: string) {
  * 決めた形（JSON）で答えるLLM。各項目は「structured_output」から使う。
  * 質問分類器・パラメーター抽出のノードは失敗したときに再試行できないため、LLMノードで作る
  */
-export function structuredLlm(title: string, model: Model, system: string, user: string, schema: Data) {
-  return { ...llm(title, model, system, user), structured_output_enabled: true, structured_output: { schema } };
+export function structuredLlm(
+  title: string,
+  model: Model,
+  system: string,
+  user: string,
+  schema: Data,
+) {
+  return {
+    ...llm(title, model, system, user),
+    structured_output_enabled: true,
+    structured_output: { schema },
+  };
 }
 
 /**
@@ -160,7 +184,11 @@ export function withFallback<T extends Data>(node: T, structured: Data): T {
     error_strategy: "default-value",
     default_value: [
       { key: "text", type: "string", value: "" },
-      { key: "structured_output", type: "object", value: JSON.stringify(structured) },
+      {
+        key: "structured_output",
+        type: "object",
+        value: JSON.stringify(structured),
+      },
     ],
   };
 }
@@ -172,7 +200,11 @@ export const schema = {
     description,
     ...(options ? { enum: [...options] } : {}),
   }),
-  strings: (description: string) => ({ type: "array", description, items: { type: "string" } }),
+  strings: (description: string) => ({
+    type: "array",
+    description,
+    items: { type: "string" },
+  }),
   /** どの項目も必ず返させる（わからない項目は空文字など）。項目がないと、次のノードで参照できないため */
   object: (properties: Record<string, Data>, description?: string) => ({
     type: "object",
@@ -185,7 +217,13 @@ export const schema = {
 
 /** 文書抽出（Document Extractor）。ファイルから文字を取り出す */
 export function docExtractor(title: string, selector: Selector) {
-  return { type: "document-extractor", title, desc: "", variable_selector: selector, is_array_file: false };
+  return {
+    type: "document-extractor",
+    title,
+    desc: "",
+    variable_selector: selector,
+    is_array_file: false,
+  };
 }
 
 /** HTTPリクエスト（GET）。失敗したときは本文が空・ステータス0の「デフォルト値」で次へ進む */
@@ -201,7 +239,11 @@ export function httpGet(title: string, url: string) {
     params: "",
     body: { type: "none", data: [] },
     ssl_verify: true,
-    timeout: { max_connect_timeout: 0, max_read_timeout: 0, max_write_timeout: 0 },
+    timeout: {
+      max_connect_timeout: 0,
+      max_read_timeout: 0,
+      max_write_timeout: 0,
+    },
     variables: [],
     retry_config: { retry_enabled: true, max_retries: 2, retry_interval: 500 },
     error_strategy: "default-value",
@@ -231,7 +273,10 @@ export function end(title: string, outputs: [string, Selector][]) {
     type: "end",
     title,
     desc: "",
-    outputs: outputs.map(([variable, value_selector]) => ({ variable, value_selector })),
+    outputs: outputs.map(([variable, value_selector]) => ({
+      variable,
+      value_selector,
+    })),
   };
 }
 
@@ -285,10 +330,20 @@ export function workflowDsl(app: AppInfo, graph: Graph) {
     type: "custom",
     zIndex: 0,
   }));
-  const icon = { icon: app.icon, icon_background: "#E4FBCC", icon_type: "emoji", use_icon_as_answer_icon: false };
+  const icon = {
+    icon: app.icon,
+    icon_background: "#E4FBCC",
+    icon_type: "emoji",
+    use_icon_as_answer_icon: false,
+  };
 
   return {
-    app: { description: app.description, ...icon, mode: "workflow", name: app.name },
+    app: {
+      description: app.description,
+      ...icon,
+      mode: "workflow",
+      name: app.name,
+    },
     dependencies: [],
     kind: "app",
     // 公開したページ（Difyの画面でワークフローを実行するページ）の設定。日本語の画面にする
@@ -312,7 +367,14 @@ export function workflowDsl(app: AppInfo, graph: Graph) {
       features: {
         // ファイルは開始ノードの変数で受け取るので、ここの添付は使わない。中身はDifyの書き出しと同じ
         file_upload: {
-          allowed_file_extensions: [".JPG", ".JPEG", ".PNG", ".GIF", ".WEBP", ".SVG"],
+          allowed_file_extensions: [
+            ".JPG",
+            ".JPEG",
+            ".PNG",
+            ".GIF",
+            ".WEBP",
+            ".SVG",
+          ],
           allowed_file_types: ["image"],
           allowed_file_upload_methods: ["local_file", "remote_url"],
           enabled: false,
@@ -330,7 +392,11 @@ export function workflowDsl(app: AppInfo, graph: Graph) {
             video_file_size_limit: 100,
             workflow_file_upload_limit: 10,
           },
-          image: { enabled: false, number_limits: 3, transfer_methods: ["local_file", "remote_url"] },
+          image: {
+            enabled: false,
+            number_limits: 3,
+            transfer_methods: ["local_file", "remote_url"],
+          },
           number_limits: 3,
         },
         opening_statement: "",
@@ -350,12 +416,19 @@ export function workflowDsl(app: AppInfo, graph: Graph) {
 /** YAMLの文字列にする。headerはファイルの先頭のコメント */
 export function toYaml(dsl: object, header: string[]): string {
   // PyYAML（Difyの読み込み）はyes・noを真偽値として読むので、YAML 1.1の形で書いて引用符を付けさせる
-  const doc = new Document(dsl, { aliasDuplicateObjects: false, version: "1.1" });
+  const doc = new Document(dsl, {
+    aliasDuplicateObjects: false,
+    version: "1.1",
+  });
   // 文字列や数だけの配列（["start", "meeting_file"]など）は1行で書き、ファイルを読みやすくする
   visit(doc, {
     Seq(_, node) {
       if (node.items.every(isScalar)) node.flow = true;
     },
   });
-  return header.map((line) => (line ? `# ${line}` : "")).join("\n") + "\n" + doc.toString({ lineWidth: 0, blockQuote: "literal" });
+  return (
+    header.map((line) => (line ? `# ${line}` : "")).join("\n") +
+    "\n" +
+    doc.toString({ lineWidth: 0, blockQuote: "literal" })
+  );
 }

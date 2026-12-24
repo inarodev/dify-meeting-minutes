@@ -6,14 +6,23 @@ import type { Todo } from "@/lib/minutes-result";
 
 export type GasConfig = { url: string; secret: string };
 
-export function gasConfigFromEnv(env: NodeJS.ProcessEnv = process.env): GasConfig {
+export function gasConfigFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): GasConfig {
   const url = env.GAS_WEBAPP_URL;
   const secret = env.GAS_SHARED_SECRET;
-  if (!url || !secret) throw new Error("GAS_WEBAPP_URLとGAS_SHARED_SECRETを設定してください（.env.local）");
+  if (!url || !secret)
+    throw new Error(
+      "GAS_WEBAPP_URLとGAS_SHARED_SECRETを設定してください（.env.local）",
+    );
   return { url, secret };
 }
 
-async function call<T>(cfg: GasConfig, action: string, payload: Record<string, unknown> = {}): Promise<T> {
+async function call<T>(
+  cfg: GasConfig,
+  action: string,
+  payload: Record<string, unknown> = {},
+): Promise<T> {
   // GASは一度googleusercontent.comへ転送して結果を返す。fetchは転送先をたどる（POSTはGETに変わるが、GASはそれで返す）
   const res = await fetch(cfg.url, {
     method: "POST",
@@ -26,7 +35,9 @@ async function call<T>(cfg: GasConfig, action: string, payload: Record<string, u
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(`GASの応答がJSONではありません（${res.status}）：${text.slice(0, 200)}`);
+    throw new Error(
+      `GASの応答がJSONではありません（${res.status}）：${text.slice(0, 200)}`,
+    );
   }
   if (!json.ok) throw new Error(`GASのエラー：${json.error ?? "不明"}`);
   return json as T;
@@ -48,8 +59,13 @@ export type MeetingRow = {
 };
 
 /** 会議一覧（新しい順）と、スプレッドシートのURL */
-export async function listMeetings(cfg: GasConfig): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string }> {
-  const res = await call<{ meetings: MeetingRow[]; spreadsheetUrl?: string }>(cfg, "history");
+export async function listMeetings(
+  cfg: GasConfig,
+): Promise<{ meetings: MeetingRow[]; spreadsheetUrl: string }> {
+  const res = await call<{ meetings: MeetingRow[]; spreadsheetUrl?: string }>(
+    cfg,
+    "history",
+  );
   return { meetings: res.meetings, spreadsheetUrl: res.spreadsheetUrl ?? "" };
 }
 
@@ -76,6 +92,9 @@ export type RegisterResult = {
   notified: number;
 };
 
-export async function registerMeeting(cfg: GasConfig, input: RegisterInput): Promise<RegisterResult> {
+export async function registerMeeting(
+  cfg: GasConfig,
+  input: RegisterInput,
+): Promise<RegisterResult> {
   return call<RegisterResult>(cfg, "register", input);
 }

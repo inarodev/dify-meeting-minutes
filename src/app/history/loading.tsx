@@ -5,7 +5,9 @@ export default function Loading() {
       <h1 id="history-title" className="text-2xl font-bold">
         これまでの議事録
       </h1>
-      <p className="mt-2 text-ink-soft">スプレッドシートの会議一覧を読み込んでいます…</p>
+      <p className="mt-2 text-ink-soft">
+        スプレッドシートの会議一覧を読み込んでいます…
+      </p>
       <div className="mt-6 space-y-3" aria-hidden>
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-12 animate-pulse rounded-md bg-line/60" />

@@ -12,7 +12,10 @@ function templates(): Record<string, string> {
     readdirSync(dir)
       .filter((name) => name.endsWith(".md"))
       .sort()
-      .map((name) => [basename(name, ".md"), readFileSync(join(dir, name), "utf8").trim()]),
+      .map((name) => [
+        basename(name, ".md"),
+        readFileSync(join(dir, name), "utf8").trim(),
+      ]),
   );
 }
 
@@ -20,7 +23,10 @@ function templates(): Record<string, string> {
 export function codeNodeSource(fileName: string): string {
   const source = readFileSync(join(ROOT, "dify/code", fileName), "utf8");
   if (!source.includes("/* @templates */")) return source;
-  return source.replace("/* @templates */ {}", JSON.stringify(templates(), null, 2));
+  return source.replace(
+    "/* @templates */ {}",
+    JSON.stringify(templates(), null, 2),
+  );
 }
 
 /**
@@ -28,7 +34,12 @@ export function codeNodeSource(fileName: string): string {
  * vmで別の実行環境として動かし、Difyと同じく他のファイルを読めない状態にする。
  * 戻り値はJSONを通して、テストで比べやすい普通のオブジェクトにする。
  */
-export function loadCodeNode(fileName: string): (inputs: Record<string, unknown>) => Record<string, unknown> {
-  const main = vm.runInNewContext(`${codeNodeSource(fileName)}\nmain;`) as (inputs: unknown) => unknown;
-  return (inputs) => JSON.parse(JSON.stringify(main(inputs))) as Record<string, unknown>;
+export function loadCodeNode(
+  fileName: string,
+): (inputs: Record<string, unknown>) => Record<string, unknown> {
+  const main = vm.runInNewContext(`${codeNodeSource(fileName)}\nmain;`) as (
+    inputs: unknown,
+  ) => unknown;
+  return (inputs) =>
+    JSON.parse(JSON.stringify(main(inputs))) as Record<string, unknown>;
 }

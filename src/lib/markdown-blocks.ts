@@ -17,7 +17,8 @@ export function parseInline(text: string): Inline[] {
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
-    if (m.index > last) parts.push({ text: text.slice(last, m.index), bold: false });
+    if (m.index > last)
+      parts.push({ text: text.slice(last, m.index), bold: false });
     parts.push({ text: m[1], bold: true });
     last = m.index + m[0].length;
   }
@@ -45,14 +46,19 @@ export function parseMarkdown(markdown: string): Block[] {
     if (line.startsWith("```")) {
       const body: string[] = [];
       i++;
-      while (i < lines.length && !lines[i].startsWith("```")) body.push(lines[i++]);
+      while (i < lines.length && !lines[i].startsWith("```"))
+        body.push(lines[i++]);
       i++;
       blocks.push({ type: "code", text: body.join("\n") });
       continue;
     }
     const heading = line.match(/^(#{1,3})\s+(.*)$/);
     if (heading) {
-      blocks.push({ type: "heading", level: heading[1].length as 1 | 2 | 3, text: heading[2].trim() });
+      blocks.push({
+        type: "heading",
+        level: heading[1].length as 1 | 2 | 3,
+        text: heading[2].trim(),
+      });
       i++;
       continue;
     }
@@ -65,11 +71,16 @@ export function parseMarkdown(markdown: string): Block[] {
       blocks.push({ type: "list", items });
       continue;
     }
-    if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
+    if (
+      line.trim().startsWith("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])
+    ) {
       const header = cells(line);
       const rows: string[][] = [];
       i += 2;
-      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(cells(lines[i++]));
+      while (i < lines.length && lines[i].trim().startsWith("|"))
+        rows.push(cells(lines[i++]));
       blocks.push({ type: "table", header, rows });
       continue;
     }
@@ -81,7 +92,8 @@ export function parseMarkdown(markdown: string): Block[] {
     ) {
       para.push(lines[i++].trim());
     }
-    if (para.length) blocks.push({ type: "paragraph", inlines: parseInline(para.join("\n")) });
+    if (para.length)
+      blocks.push({ type: "paragraph", inlines: parseInline(para.join("\n")) });
     else i++;
   }
   return blocks;

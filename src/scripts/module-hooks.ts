@@ -19,6 +19,9 @@ registerHooks({
     const resolved = nextResolve(resolveAlias(specifier), context);
     if (!resolved.url.endsWith(".json")) return resolved;
     // Node.jsは、JSONのimportに属性`type: "json"`がないと読まない
-    return { ...resolved, importAttributes: { ...context.importAttributes, type: "json" } };
+    return {
+      ...resolved,
+      importAttributes: { ...context.importAttributes, type: "json" },
+    };
   },
 });

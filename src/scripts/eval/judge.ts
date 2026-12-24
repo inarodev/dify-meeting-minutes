@@ -6,7 +6,8 @@ import type { Scenario } from "@/scripts/testdata/scenario";
 import type { Matching } from "@/scripts/eval/score";
 
 // 判定に使うモデル。無料枠の回数が多いもの（1日500回）にする
-export const JUDGE_MODEL = process.env.EVAL_JUDGE_MODEL || "gemini-3.5-flash-lite";
+export const JUDGE_MODEL =
+  process.env.EVAL_JUDGE_MODEL || "gemini-3.5-flash-lite";
 
 const SYSTEM = `あなたは、議事録を作るAIの出力を採点する担当者です。正解データとAIの出力を見比べて、同じ内容を指しているものを対応づけてください。
 
@@ -45,16 +46,27 @@ const SCHEMA = {
 };
 
 const numbered = (prefix: string, items: string[]) =>
-  items.length ? items.map((t, i) => `${prefix}${i + 1}. ${t}`).join("\n") : "（なし）";
+  items.length
+    ? items.map((t, i) => `${prefix}${i + 1}. ${t}`).join("\n")
+    : "（なし）";
 
-export async function judge(scenario: Scenario, result: MinutesResult): Promise<Matching> {
+export async function judge(
+  scenario: Scenario,
+  result: MinutesResult,
+): Promise<Matching> {
   const exp = scenario.expected;
   const user = [
     "## 正解のToDo",
-    numbered("E", exp.todos.map((t) => t.task)),
+    numbered(
+      "E",
+      exp.todos.map((t) => t.task),
+    ),
     "",
     "## 出力のToDo",
-    numbered("A", result.todos.map((t) => t.task)),
+    numbered(
+      "A",
+      result.todos.map((t) => t.task),
+    ),
     "",
     "## 正解の決定事項",
     numbered("D", exp.decisions),
@@ -68,5 +80,11 @@ export async function judge(scenario: Scenario, result: MinutesResult): Promise<
     "番号は数字だけで返してください（E2とA1の組なら、expected: 2、actual: 1）。",
   ].join("\n");
   // 考える深さはMedium（Lowでは、言い回しの違う同じ作業を対応づけられないことがあった）
-  return generateJson<Matching>({ model: JUDGE_MODEL, system: SYSTEM, user, schema: SCHEMA, thinkingLevel: "medium" });
+  return generateJson<Matching>({
+    model: JUDGE_MODEL,
+    system: SYSTEM,
+    user,
+    schema: SCHEMA,
+    thinkingLevel: "medium",
+  });
 }

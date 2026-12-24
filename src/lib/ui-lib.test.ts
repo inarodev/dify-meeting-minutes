@@ -19,15 +19,35 @@ describe("議事録のMarkdown（画面で直したあとに作り直す）", ()
   };
   const todos = {
     todos: [
-      { task: "デザインカンプを提出する", assignee: "上田", due: "2026-12-10", due_text: "木曜", topic: "改修", owner_side: "自社" },
-      { task: "原稿を送る", assignee: "佐々木", due: "未定", due_text: "", topic: "原稿", owner_side: "先方" },
+      {
+        task: "デザインカンプを提出する",
+        assignee: "上田",
+        due: "2026-12-10",
+        due_text: "木曜",
+        topic: "改修",
+        owner_side: "自社",
+      },
+      {
+        task: "原稿を送る",
+        assignee: "佐々木",
+        due: "未定",
+        due_text: "",
+        topic: "原稿",
+        owner_side: "先方",
+      },
     ],
   };
   const members = "青木 美咲（青木）\n石川 健太（石川）\n上田 直子（上田）";
 
   for (const type of ["社内定例", "お客さんとの打ち合わせ"] as const) {
     it(`Difyのコードノードと同じMarkdownになる（${type}）`, () => {
-      const out = assemble({ minutes_result: minutes, todo_result: todos, chosen_type: type, reference_date: "2026-12-07", members });
+      const out = assemble({
+        minutes_result: minutes,
+        todo_result: todos,
+        chosen_type: type,
+        reference_date: "2026-12-07",
+        members,
+      });
       const draft: MinutesDraft = {
         title: out.title as string,
         held_at: out.held_at as string,
@@ -52,12 +72,28 @@ describe("議事録のMarkdown（画面で直したあとに作り直す）", ()
       decisions: [],
       unresolved: [],
       body: "",
-      todos: [{ task: "原稿を送る", assignee: "未定", due: "未定", due_text: "", topic: "", owner_side: "自社" }],
+      todos: [
+        {
+          task: "原稿を送る",
+          assignee: "未定",
+          due: "未定",
+          due_text: "",
+          topic: "",
+          owner_side: "自社",
+        },
+      ],
     };
     assert.equal(reviewItems(draft).length, 2);
-    draft.todos[0] = { ...draft.todos[0], assignee: "青木 美咲", due: "2026-12-10" };
+    draft.todos[0] = {
+      ...draft.todos[0],
+      assignee: "青木 美咲",
+      due: "2026-12-10",
+    };
     assert.deepEqual(reviewItems(draft), []);
-    assert.match(renderMinutes(draft), /\| 原稿を送る \| 青木 美咲 \| 2026-12-10 \|/);
+    assert.match(
+      renderMinutes(draft),
+      /\| 原稿を送る \| 青木 美咲 \| 2026-12-10 \|/,
+    );
     assert.match(renderMinutes(draft), /## 確認が必要な事項\n\nなし/);
   });
 });
@@ -71,7 +107,11 @@ describe("Markdownを表示用のブロックに分ける", () => {
       blocks.map((b) => b.type),
       ["heading", "list", "paragraph", "table", "code", "heading"],
     );
-    assert.deepEqual(blocks[3], { type: "table", header: ["A", "B"], rows: [["1", "2"]] });
+    assert.deepEqual(blocks[3], {
+      type: "table",
+      header: ["A", "B"],
+      rows: [["1", "2"]],
+    });
     assert.deepEqual(blocks[4], { type: "code", text: "話者A：はい" });
   });
 
@@ -92,7 +132,12 @@ describe("進み具合の段階", () => {
   it("DSLのすべてのノードが、どれかの段階に入っている", async () => {
     const { parse } = await import("yaml");
     const { readFileSync } = await import("node:fs");
-    const dsl = parse(readFileSync(new URL("../../dify/meeting-minutes.yml", import.meta.url), "utf8"));
+    const dsl = parse(
+      readFileSync(
+        new URL("../../dify/meeting-minutes.yml", import.meta.url),
+        "utf8",
+      ),
+    );
     for (const node of dsl.workflow.graph.nodes as { id: string }[]) {
       assert.ok(stageOfNode(node.id), `段階が決まっていないノード：${node.id}`);
     }
@@ -113,7 +158,7 @@ describe("アップロードするファイルのチェック", () => {
 describe("NDJSONを読む", () => {
   it("行の途中で切れて届いても、1行ずつ読める", async () => {
     const { readNdjson } = await import("@/lib/ndjson");
-    const chunks = ['{"a":1}\n{"b"', ':2}\n', '{"c":3}'];
+    const chunks = ['{"a":1}\n{"b"', ":2}\n", '{"c":3}'];
     const stream = new ReadableStream<Uint8Array>({
       start(c) {
         for (const chunk of chunks) c.enqueue(new TextEncoder().encode(chunk));

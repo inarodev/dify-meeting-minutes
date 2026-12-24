@@ -3,9 +3,28 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadCodeNode } from "@/dify/code-node";
 import { PATTERNS } from "@/scripts/testdata/patterns";
-import { splitCues, type Timed, toTxt, toVtt, vttTime } from "@/scripts/testdata/formats";
-import { checkScenario, loadPeople, peopleByCall, type Scenario, weekdayProblems } from "@/scripts/testdata/scenario";
-import { concat, gain, readWav, seededRandom, silence, writeWav } from "@/scripts/testdata/wav";
+import {
+  splitCues,
+  type Timed,
+  toTxt,
+  toVtt,
+  vttTime,
+} from "@/scripts/testdata/formats";
+import {
+  checkScenario,
+  loadPeople,
+  peopleByCall,
+  type Scenario,
+  weekdayProblems,
+} from "@/scripts/testdata/scenario";
+import {
+  concat,
+  gain,
+  readWav,
+  seededRandom,
+  silence,
+  writeWav,
+} from "@/scripts/testdata/wav";
 
 const scenario: Scenario = {
   id: "99-test",
@@ -36,8 +55,14 @@ describe("WAV", () => {
 
   it("無音・連結・音量（はみ出しは上限で止める）", () => {
     assert.equal(silence(22050, 1000).length, 22050);
-    assert.deepEqual([...concat([Int16Array.from([1, 2]), Int16Array.from([3])])], [1, 2, 3]);
-    assert.deepEqual([...gain(Int16Array.from([100, 30000, -30000]), 2)], [200, 32767, -32768]);
+    assert.deepEqual(
+      [...concat([Int16Array.from([1, 2]), Int16Array.from([3])])],
+      [1, 2, 3],
+    );
+    assert.deepEqual(
+      [...gain(Int16Array.from([100, 30000, -30000]), 2)],
+      [200, 32767, -32768],
+    );
   });
 
   it("同じ種からは同じ乱数の並び", () => {
@@ -49,8 +74,20 @@ describe("WAV", () => {
 
 describe("文字起こしの形式", () => {
   const timed: Timed[] = [
-    { speaker: "青木", name: "青木 美咲", text: "始めます。石川さん、どうですか。", startMs: 600, endMs: 4600 },
-    { speaker: "石川", name: "石川 健太", text: "大丈夫です", startMs: 5000, endMs: 6000 },
+    {
+      speaker: "青木",
+      name: "青木 美咲",
+      text: "始めます。石川さん、どうですか。",
+      startMs: 600,
+      endMs: 4600,
+    },
+    {
+      speaker: "石川",
+      name: "石川 健太",
+      text: "大丈夫です",
+      startMs: 5000,
+      endMs: 6000,
+    },
   ];
 
   it("vttの時刻はhh:mm:ss.mmm", () => {
@@ -70,7 +107,8 @@ describe("文字起こしの形式", () => {
 
   it("ZoomとTeamsのvttは、Difyのコードノードで同じ文字起こしに戻る", () => {
     const clean = loadCodeNode("vtt_clean.js");
-    const expected = "青木 美咲：始めます。石川さん、どうですか。\n石川 健太：大丈夫です";
+    const expected =
+      "青木 美咲：始めます。石川さん、どうですか。\n石川 健太：大丈夫です";
     assert.equal(clean({ body: toVtt(timed, "zoom") }).text, expected);
     assert.equal(clean({ body: toVtt(timed, "teams") }).text, expected);
   });
@@ -91,8 +129,14 @@ describe("台本のチェック", () => {
   it("話者・担当者・期限・曜日の食い違いを見つける", () => {
     const bad: Scenario = {
       ...scenario,
-      lines: [...scenario.lines, { speaker: "上田", text: "1月22日の木曜日に公開します。" }],
-      expected: { ...scenario.expected, todos: [{ task: "確認する", assignee: "石川", due: "2026-12-01" }] },
+      lines: [
+        ...scenario.lines,
+        { speaker: "上田", text: "1月22日の木曜日に公開します。" },
+      ],
+      expected: {
+        ...scenario.expected,
+        todos: [{ task: "確認する", assignee: "石川", due: "2026-12-01" }],
+      },
     };
     assert.deepEqual(checkScenario(bad, loadPeople()), [
       "3行目：話者の一覧にない人（上田）",
@@ -103,9 +147,13 @@ describe("台本のチェック", () => {
   });
 
   it("曜日のチェックは「（金）」の書き方も見る", () => {
-    assert.deepEqual(weekdayProblems({ ...scenario, lines: [{ speaker: "青木", text: "12月18日（金）と12月19日（金）" }] }), [
-      "12月19日（金）：2026年12月19日は土曜日",
-    ]);
+    assert.deepEqual(
+      weekdayProblems({
+        ...scenario,
+        lines: [{ speaker: "青木", text: "12月18日（金）と12月19日（金）" }],
+      }),
+      ["12月19日（金）：2026年12月19日は土曜日"],
+    );
   });
 
   it("9パターンの話者はメンバー表にいて、同じ会議で声が重ならない", () => {

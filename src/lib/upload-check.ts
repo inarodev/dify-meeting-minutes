@@ -2,7 +2,10 @@
 import { FORMATS, formatOf } from "@/lib/file-formats";
 
 // Difyクラウドのアップロードの上限（音声50MB、文書15MB）
-export const MAX_BYTES = { audio: 50 * 1024 * 1024, document: 15 * 1024 * 1024 } as const;
+export const MAX_BYTES = {
+  audio: 50 * 1024 * 1024,
+  document: 15 * 1024 * 1024,
+} as const;
 
 export const ACCEPT = Object.keys(FORMATS)
   .map((ext) => `.${ext}`)
@@ -32,7 +35,8 @@ export const DATE_MAX = "2099-12-31";
 
 /** YYYY-MM-DDで、範囲内の実在する日付ならtrue */
 export function validDate(text: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < DATE_MIN || text > DATE_MAX) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < DATE_MIN || text > DATE_MAX)
+    return false;
   const d = new Date(`${text}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
 }

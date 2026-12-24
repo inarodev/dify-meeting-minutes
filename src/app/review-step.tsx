@@ -12,7 +12,12 @@ type Props = {
   draft: MinutesDraft;
   onChange: (draft: MinutesDraft) => void;
   members: Member[];
-  meta: { fileName: string; seconds: number; meetingTypeReason?: string | null; transcript: string };
+  meta: {
+    fileName: string;
+    seconds: number;
+    meetingTypeReason?: string | null;
+    transcript: string;
+  };
   options: Options;
   onOptionsChange: (options: Options) => void;
   gasReady: boolean;
@@ -22,7 +27,8 @@ type Props = {
   onDiscard: () => void;
 };
 
-const inputClass = "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5";
+const inputClass =
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5";
 
 function Undecided({ label }: { label: string }) {
   return <span className="stamp">{label}未定</span>;
@@ -47,13 +53,21 @@ function TodoRow({
   const n = index + 1;
   const undecided = todo.assignee === UNDECIDED || todo.due === UNDECIDED;
   return (
-    <li className={`rounded-md border p-3 ${undecided ? "border-shu bg-shu-pale/50" : "border-line bg-surface"}`}>
+    <li
+      className={`rounded-md border p-3 ${undecided ? "border-shu bg-shu-pale/50" : "border-line bg-surface"}`}
+    >
       <div className="flex items-start gap-2">
-        <span className="tabular mt-1.5 w-6 shrink-0 text-sm text-ink-soft">{n}</span>
+        <span className="tabular mt-1.5 w-6 shrink-0 text-sm text-ink-soft">
+          {n}
+        </span>
         <div className="min-w-0 flex-1 space-y-2">
           <label className="block">
             <span className="sr-only">ToDo {n}の内容</span>
-            <input className={inputClass} value={todo.task} onChange={(e) => onChange({ ...todo, task: e.target.value })} />
+            <input
+              className={inputClass}
+              value={todo.task}
+              onChange={(e) => onChange({ ...todo, task: e.target.value })}
+            />
           </label>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <div className="flex items-center gap-2">
@@ -64,7 +78,9 @@ function TodoRow({
                 <select
                   className="rounded-md border border-line-strong bg-surface px-2 py-1"
                   value={todo.assignee}
-                  onChange={(e) => onChange({ ...todo, assignee: e.target.value })}
+                  onChange={(e) =>
+                    onChange({ ...todo, assignee: e.target.value })
+                  }
                 >
                   {assignees.map((a) => (
                     <option key={a} value={a}>
@@ -86,7 +102,9 @@ function TodoRow({
                   max={DATE_MAX}
                   className="tabular rounded-md border border-line-strong bg-surface px-2 py-1"
                   value={todo.due === UNDECIDED ? "" : todo.due}
-                  onChange={(e) => onChange({ ...todo, due: e.target.value || UNDECIDED })}
+                  onChange={(e) =>
+                    onChange({ ...todo, due: e.target.value || UNDECIDED })
+                  }
                 />
               </label>
               {todo.due === UNDECIDED && <Undecided label="期限" />}
@@ -99,7 +117,12 @@ function TodoRow({
                 <select
                   className="rounded-md border border-line-strong bg-surface px-2 py-1"
                   value={todo.owner_side}
-                  onChange={(e) => onChange({ ...todo, owner_side: e.target.value as Todo["owner_side"] })}
+                  onChange={(e) =>
+                    onChange({
+                      ...todo,
+                      owner_side: e.target.value as Todo["owner_side"],
+                    })
+                  }
                 >
                   <option value="自社">自社</option>
                   <option value="先方">先方</option>
@@ -107,7 +130,9 @@ function TodoRow({
               </label>
             )}
           </div>
-          {todo.due_text && <p className="text-xs text-ink-soft">会話では「{todo.due_text}」</p>}
+          {todo.due_text && (
+            <p className="text-xs text-ink-soft">会話では「{todo.due_text}」</p>
+          )}
         </div>
         <button
           type="button"
@@ -123,23 +148,40 @@ function TodoRow({
 }
 
 export function ReviewStep(props: Props) {
-  const { draft, onChange, members, meta, options, onOptionsChange, gasReady, registering, error } = props;
+  const {
+    draft,
+    onChange,
+    members,
+    meta,
+    options,
+    onOptionsChange,
+    gasReady,
+    registering,
+    error,
+  } = props;
   const ids = { title: useId(), heldAt: useId(), type: useId() };
   const [showTranscript, setShowTranscript] = useState(false);
   const markdown = useMemo(() => renderMinutes(draft), [draft]);
   const review = reviewItems(draft);
-  const undecidedCount = draft.todos.filter((t) => t.assignee === UNDECIDED || t.due === UNDECIDED).length;
+  const undecidedCount = draft.todos.filter(
+    (t) => t.assignee === UNDECIDED || t.due === UNDECIDED,
+  ).length;
 
   // 担当者の選択肢：メンバー表のフルネーム、議事録に出てきたメンバー表にいない人（お客さんなど）、未定
   const assignees = useMemo(() => {
     const names = members.map((m) => m.name);
-    const others = [...draft.todos.map((t) => t.assignee), ...draft.participants].filter(
-      (a) => a && a !== UNDECIDED && !names.includes(a),
-    );
+    const others = [
+      ...draft.todos.map((t) => t.assignee),
+      ...draft.participants,
+    ].filter((a) => a && a !== UNDECIDED && !names.includes(a));
     return [UNDECIDED, ...names, ...new Set(others)];
   }, [members, draft.todos, draft.participants]);
 
-  const setTodo = (i: number, todo: Todo) => onChange({ ...draft, todos: draft.todos.map((t, j) => (j === i ? todo : t)) });
+  const setTodo = (i: number, todo: Todo) =>
+    onChange({
+      ...draft,
+      todos: draft.todos.map((t, j) => (j === i ? todo : t)),
+    });
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -156,10 +198,13 @@ export function ReviewStep(props: Props) {
         {undecidedCount > 0 ? (
           <p className="flex flex-wrap items-center gap-2 rounded-md border border-shu bg-shu-pale px-4 py-3 text-sm">
             <span className="stamp bg-surface">要確認</span>
-            担当者か期限が決まっていないToDoが{undecidedCount}件あります。わかる範囲で決めてください（未定のまま登録して、あとでタスク表で直すこともできます）
+            担当者か期限が決まっていないToDoが{undecidedCount}
+            件あります。わかる範囲で決めてください（未定のまま登録して、あとでタスク表で直すこともできます）
           </p>
         ) : (
-          <p className="rounded-md border border-pine bg-pine-pale px-4 py-3 text-sm">すべてのToDoに担当者と期限があります</p>
+          <p className="rounded-md border border-pine bg-pine-pale px-4 py-3 text-sm">
+            すべてのToDoに担当者と期限があります
+          </p>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -167,7 +212,12 @@ export function ReviewStep(props: Props) {
             <label htmlFor={ids.title} className="text-sm font-bold">
               会議名
             </label>
-            <input id={ids.title} className={`${inputClass} mt-1`} value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} />
+            <input
+              id={ids.title}
+              className={`${inputClass} mt-1`}
+              value={draft.title}
+              onChange={(e) => onChange({ ...draft, title: e.target.value })}
+            />
           </div>
           <div>
             <label htmlFor={ids.heldAt} className="text-sm font-bold">
@@ -189,14 +239,23 @@ export function ReviewStep(props: Props) {
               id={ids.type}
               className={`${inputClass} mt-1`}
               value={draft.meeting_type}
-              onChange={(e) => onChange({ ...draft, meeting_type: e.target.value as MeetingType })}
+              onChange={(e) =>
+                onChange({
+                  ...draft,
+                  meeting_type: e.target.value as MeetingType,
+                })
+              }
             >
               {MEETING_TYPES.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
           </div>
-          {meta.meetingTypeReason && <p className="text-sm text-ink-soft sm:col-span-2">AIの判定の理由：{meta.meetingTypeReason}</p>}
+          {meta.meetingTypeReason && (
+            <p className="text-sm text-ink-soft sm:col-span-2">
+              AIの判定の理由：{meta.meetingTypeReason}
+            </p>
+          )}
         </div>
 
         <div>
@@ -210,7 +269,12 @@ export function ReviewStep(props: Props) {
                 assignees={assignees}
                 clientMeeting={draft.meeting_type === "お客さんとの打ち合わせ"}
                 onChange={(t) => setTodo(i, t)}
-                onRemove={() => onChange({ ...draft, todos: draft.todos.filter((_, j) => j !== i) })}
+                onRemove={() =>
+                  onChange({
+                    ...draft,
+                    todos: draft.todos.filter((_, j) => j !== i),
+                  })
+                }
               />
             ))}
           </ul>
@@ -220,7 +284,17 @@ export function ReviewStep(props: Props) {
             onClick={() =>
               onChange({
                 ...draft,
-                todos: [...draft.todos, { task: "", assignee: UNDECIDED, due: UNDECIDED, due_text: "", topic: "", owner_side: "自社" }],
+                todos: [
+                  ...draft.todos,
+                  {
+                    task: "",
+                    assignee: UNDECIDED,
+                    due: UNDECIDED,
+                    due_text: "",
+                    topic: "",
+                    owner_side: "自社",
+                  },
+                ],
               })
             }
           >
@@ -237,7 +311,9 @@ export function ReviewStep(props: Props) {
                   type="checkbox"
                   className="mt-1.5 size-4 accent-pine"
                   checked={options.calendar}
-                  onChange={(e) => onOptionsChange({ ...options, calendar: e.target.checked })}
+                  onChange={(e) =>
+                    onOptionsChange({ ...options, calendar: e.target.checked })
+                  }
                 />
                 <span>Googleカレンダーに期限を登録する</span>
               </label>
@@ -246,19 +322,26 @@ export function ReviewStep(props: Props) {
                   type="checkbox"
                   className="mt-1.5 size-4 accent-pine"
                   checked={options.email}
-                  onChange={(e) => onOptionsChange({ ...options, email: e.target.checked })}
+                  onChange={(e) =>
+                    onOptionsChange({ ...options, email: e.target.checked })
+                  }
                 />
                 <span>担当者にメールで通知する</span>
               </label>
             </div>
           </fieldset>
           {error && (
-            <p role="alert" className="rounded-md border border-shu bg-shu-pale px-4 py-3 text-sm text-shu-deep">
+            <p
+              role="alert"
+              className="rounded-md border border-shu bg-shu-pale px-4 py-3 text-sm text-shu-deep"
+            >
               {error}
             </p>
           )}
           {!gasReady && (
-            <p className="text-sm text-shu-deep">GASの設定が済んでいないため、まだ登録できません（docs/gas-setup.md）</p>
+            <p className="text-sm text-shu-deep">
+              GASの設定が済んでいないため、まだ登録できません（docs/gas-setup.md）
+            </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -267,21 +350,32 @@ export function ReviewStep(props: Props) {
               disabled={!gasReady || registering}
               className="rounded-md bg-pine px-6 py-3 font-bold text-white hover:bg-pine-deep disabled:cursor-not-allowed disabled:bg-line-strong"
             >
-              {registering ? "登録しています…" : "Googleドキュメントとタスク表に登録する"}
+              {registering
+                ? "登録しています…"
+                : "Googleドキュメントとタスク表に登録する"}
             </button>
-            <button type="button" onClick={props.onDiscard} className="rounded-md px-4 py-3 text-sm text-ink-soft hover:bg-surface hover:text-ink">
+            <button
+              type="button"
+              onClick={props.onDiscard}
+              className="rounded-md px-4 py-3 text-sm text-ink-soft hover:bg-surface hover:text-ink"
+            >
               登録せずに最初に戻る
             </button>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="preview-title" className="lg:sticky lg:top-6 lg:self-start">
+      <section
+        aria-labelledby="preview-title"
+        className="lg:sticky lg:top-6 lg:self-start"
+      >
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="preview-title" className="font-bold">
             Googleドキュメントに保存する議事録
           </h2>
-          <span className="text-sm text-ink-soft">確認が必要な事項 {review.length}件</span>
+          <span className="text-sm text-ink-soft">
+            確認が必要な事項 {review.length}件
+          </span>
         </div>
         {/* スクロールする枠は、キーボードでも中を動かせるようにフォーカスできるようにする */}
         <div
@@ -299,7 +393,9 @@ export function ReviewStep(props: Props) {
             aria-expanded={showTranscript}
             onClick={() => setShowTranscript((v) => !v)}
           >
-            {showTranscript ? "書き起こしを閉じる" : "書き起こし・取り出した本文を見る"}
+            {showTranscript
+              ? "書き起こしを閉じる"
+              : "書き起こし・取り出した本文を見る"}
           </button>
           {showTranscript && (
             <pre

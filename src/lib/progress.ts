@@ -1,7 +1,8 @@
 // 進み具合の表示。Difyのノードを、画面に出す段階にまとめる
 import type { FileKind } from "@/lib/file-formats";
 
-export type StageKey = "upload" | "read" | "speakers" | "classify" | "write" | "finish";
+export type StageKey =
+  "upload" | "read" | "speakers" | "classify" | "write" | "finish";
 
 export type Stage = { key: StageKey; label: string };
 
@@ -9,8 +10,13 @@ export type Stage = { key: StageKey; label: string };
 export function stagesFor(kind: FileKind): Stage[] {
   return [
     { key: "upload", label: "ファイルを送る" },
-    { key: "read", label: kind === "audio" ? "音声を文字に起こす" : "文字を取り出す" },
-    ...(kind === "audio" ? [{ key: "speakers" as const, label: "話者の名前をそろえる" }] : []),
+    {
+      key: "read",
+      label: kind === "audio" ? "音声を文字に起こす" : "文字を取り出す",
+    },
+    ...(kind === "audio"
+      ? [{ key: "speakers" as const, label: "話者の名前をそろえる" }]
+      : []),
     { key: "classify", label: "会議の種類を判定する" },
     { key: "write", label: "議事録とToDoを作る" },
     { key: "finish", label: "まとめる" },

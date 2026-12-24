@@ -3,7 +3,9 @@ import { type Inline, parseMarkdown } from "@/lib/markdown-blocks";
 import { UNDECIDED } from "@/lib/minutes-result";
 
 function Inlines({ parts }: { parts: Inline[] }) {
-  return parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>));
+  return parts.map((p, i) =>
+    p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>,
+  );
 }
 
 export function MarkdownView({ markdown }: { markdown: string }) {
@@ -12,10 +14,26 @@ export function MarkdownView({ markdown }: { markdown: string }) {
       {parseMarkdown(markdown).map((block, i) => {
         switch (block.type) {
           case "heading":
-            if (block.level === 1) return <h2 key={i} className="text-xl font-bold leading-snug">{block.text}</h2>;
+            if (block.level === 1)
+              return (
+                <h2 key={i} className="text-xl leading-snug font-bold">
+                  {block.text}
+                </h2>
+              );
             if (block.level === 2)
-              return <h3 key={i} className="border-l-4 border-pine pl-3 pt-2 font-bold">{block.text}</h3>;
-            return <h4 key={i} className="pt-1 font-bold text-ink-soft">{block.text}</h4>;
+              return (
+                <h3
+                  key={i}
+                  className="border-l-4 border-pine pt-2 pl-3 font-bold"
+                >
+                  {block.text}
+                </h3>
+              );
+            return (
+              <h4 key={i} className="pt-1 font-bold text-ink-soft">
+                {block.text}
+              </h4>
+            );
           case "list":
             return (
               <ul key={i} className="list-disc space-y-0 pl-6">
@@ -33,7 +51,11 @@ export function MarkdownView({ markdown }: { markdown: string }) {
                   <thead>
                     <tr>
                       {block.header.map((h, j) => (
-                        <th key={j} scope="col" className="border border-line bg-paper px-2 py-1 text-left font-bold whitespace-nowrap">
+                        <th
+                          key={j}
+                          scope="col"
+                          className="border border-line bg-paper px-2 py-1 text-left font-bold whitespace-nowrap"
+                        >
                           {h}
                         </th>
                       ))}
@@ -43,8 +65,17 @@ export function MarkdownView({ markdown }: { markdown: string }) {
                     {block.rows.map((row, j) => (
                       <tr key={j}>
                         {row.map((c, k) => (
-                          <td key={k} className="tabular border border-line px-2 py-1 align-top">
-                            {c === UNDECIDED ? <span className="font-bold text-shu-deep">{c}</span> : c}
+                          <td
+                            key={k}
+                            className="tabular border border-line px-2 py-1 align-top"
+                          >
+                            {c === UNDECIDED ? (
+                              <span className="font-bold text-shu-deep">
+                                {c}
+                              </span>
+                            ) : (
+                              c
+                            )}
                           </td>
                         ))}
                       </tr>
@@ -55,7 +86,11 @@ export function MarkdownView({ markdown }: { markdown: string }) {
             );
           case "code":
             return (
-              <pre key={i} tabIndex={0} className="max-h-80 overflow-auto rounded border border-line bg-paper p-3 text-sm leading-6 whitespace-pre-wrap">
+              <pre
+                key={i}
+                tabIndex={0}
+                className="max-h-80 overflow-auto rounded border border-line bg-paper p-3 text-sm leading-6 whitespace-pre-wrap"
+              >
                 {block.text}
               </pre>
             );

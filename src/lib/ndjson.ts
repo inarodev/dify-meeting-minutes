@@ -1,5 +1,7 @@
 // 1行に1つのJSON（NDJSON）を読む。届く単位は行の途中で切れることがあるので、改行までためてから読む
-export async function* readNdjson<T>(stream: ReadableStream<Uint8Array>): AsyncGenerator<T> {
+export async function* readNdjson<T>(
+  stream: ReadableStream<Uint8Array>,
+): AsyncGenerator<T> {
   const decoder = new TextDecoder();
   const reader = stream.getReader();
   let buffer = "";

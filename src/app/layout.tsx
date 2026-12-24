@@ -15,7 +15,8 @@ const bizUd = BIZ_UDPGothic({
 
 export const metadata: Metadata = {
   title: "議事録デスク｜議事録・タスク自動化",
-  description: "会議のファイルから議事録とToDoを作り、Googleドキュメントとスプレッドシートに登録する（ポートフォリオ用の作成例）",
+  description:
+    "会議のファイルから議事録とToDoを作り、Googleドキュメントとスプレッドシートに登録する（ポートフォリオ用の作成例）",
   // 手元で動かすデモなので、検索エンジンに載せない
   robots: { index: false, follow: false },
 };
@@ -28,8 +29,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-5">
             <Link href="/" className="flex items-baseline gap-3 py-3">
-              <span className="text-lg font-bold tracking-wider">議事録デスク</span>
-              <span className="text-xs text-ink-soft">SAMPLE CREATIVE（架空の会社）</span>
+              <span className="text-lg font-bold tracking-wider">
+                議事録デスク
+              </span>
+              <span className="text-xs text-ink-soft">
+                SAMPLE CREATIVE（架空の会社）
+              </span>
             </Link>
             <nav className="flex gap-6" aria-label="メニュー">
               <NavLink href="/">議事録を作る</NavLink>

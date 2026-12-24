@@ -3,7 +3,20 @@
 //   2. vttのファイルを、HTTPリクエストでファイルのURLから読めるか（文書抽出はZoomの形式を読み違えるため）
 //   3. 文書抽出で、txt・md・docx・pdfの文字を取り出せるか
 //   4. IF/ELSEで、ファイルの種類（type）と拡張子（extension）を見て分けられるか
-import { aggregator, codeNode, docExtractor, end, gemini, Graph, httpGet, ifElse, llm, prompt, start, workflowDsl } from "@/dify/nodes";
+import {
+  aggregator,
+  codeNode,
+  docExtractor,
+  end,
+  gemini,
+  Graph,
+  httpGet,
+  ifElse,
+  llm,
+  prompt,
+  start,
+  workflowDsl,
+} from "@/dify/nodes";
 
 const FILE = ["start", "meeting_file"];
 
@@ -14,7 +27,13 @@ export function buildProbe() {
     0,
     2,
     start("開始", [
-      { variable: "meeting_file", label: "会議のファイル", type: "file", required: true, allowed_file_types: ["audio", "document"] },
+      {
+        variable: "meeting_file",
+        label: "会議のファイル",
+        type: "file",
+        required: true,
+        allowed_file_types: ["audio", "document"],
+      },
     ]),
   );
   g.add(
@@ -22,8 +41,20 @@ export function buildProbe() {
     1,
     2,
     ifElse("ファイルの種類", [
-      ["audio", [{ selector: [...FILE, "type"], operator: "in", value: ["audio"] }]],
-      ["vtt", [{ selector: [...FILE, "extension"], operator: "contains", value: "vtt" }]],
+      [
+        "audio",
+        [{ selector: [...FILE, "type"], operator: "in", value: ["audio"] }],
+      ],
+      [
+        "vtt",
+        [
+          {
+            selector: [...FILE, "extension"],
+            operator: "contains",
+            value: "vtt",
+          },
+        ],
+      ],
     ]),
   );
   g.link("start", "file_kind");
@@ -33,13 +64,33 @@ export function buildProbe() {
     "transcribe",
     2,
     0,
-    llm("文字起こし", gemini("gemini-3.5-flash-lite"), prompt("transcribe.md"), "{{#start.meeting_file#}}"),
+    llm(
+      "文字起こし",
+      gemini("gemini-3.5-flash-lite"),
+      prompt("transcribe.md"),
+      "{{#start.meeting_file#}}",
+    ),
   );
   g.link("file_kind", "transcribe", "audio");
 
   // 2. vtt → URLから読む（と、比べるために文書抽出でも読む）
-  g.add("vtt_fetch", 2, 1.5, httpGet("vttを読み込む", "{{#start.meeting_file.url#}}"));
-  g.add("vtt_clean", 3, 1.5, codeNode("vttの時刻の行を取り除く", "vtt_clean.js", { body: ["vtt_fetch", "body"] }, { cue_count: "number" }));
+  g.add(
+    "vtt_fetch",
+    2,
+    1.5,
+    httpGet("vttを読み込む", "{{#start.meeting_file.url#}}"),
+  );
+  g.add(
+    "vtt_clean",
+    3,
+    1.5,
+    codeNode(
+      "vttの時刻の行を取り除く",
+      "vtt_clean.js",
+      { body: ["vtt_fetch", "body"] },
+      { cue_count: "number" },
+    ),
+  );
   g.add("vtt_extract", 2, 3, docExtractor("文書抽出（vttの比較用）", FILE));
   g.link("file_kind", "vtt_fetch", "vtt");
   g.link("file_kind", "vtt_extract", "vtt");
@@ -50,7 +101,16 @@ export function buildProbe() {
   g.link("file_kind", "extract", "false");
 
   // どの分岐の結果も1つにまとめて返す（集約ノードの動きも確かめる）
-  g.add("merge", 4, 2, aggregator("本文をまとめる", [["transcribe", "text"], ["vtt_clean", "text"], ["extract", "text"]]));
+  g.add(
+    "merge",
+    4,
+    2,
+    aggregator("本文をまとめる", [
+      ["transcribe", "text"],
+      ["vtt_clean", "text"],
+      ["extract", "text"],
+    ]),
+  );
   g.link("transcribe", "merge");
   g.link("vtt_clean", "merge");
   g.link("extract", "merge");
@@ -75,7 +135,8 @@ export function buildProbe() {
   return workflowDsl(
     {
       name: "議事録・タスク自動化",
-      description: "会議のファイルから議事録とToDoを作る（ポートフォリオ用の作成例）。いまは動作確認用のワークフロー",
+      description:
+        "会議のファイルから議事録とToDoを作る（ポートフォリオ用の作成例）。いまは動作確認用のワークフロー",
       icon: "📝",
     },
     g,

@@ -34,10 +34,16 @@ const FILE = ["start", "meeting_file"];
 /** 議事録のLLMの答えの形 */
 export const MINUTES_SCHEMA = schema.object({
   title: schema.string("会議名"),
-  held_at: schema.string("会議の日時（YYYY-MM-DD HH:MMかYYYY-MM-DD）。読み取れなければ空文字"),
+  held_at: schema.string(
+    "会議の日時（YYYY-MM-DD HH:MMかYYYY-MM-DD）。読み取れなければ空文字",
+  ),
   participants: schema.strings("参加者の名前。メンバー表にいる人はフルネーム"),
-  decisions: schema.strings("決定事項。最後に決まった内容だけ。なければ空の配列"),
-  body: schema.string("テンプレートの見出しに沿った議事録の本文（Markdown）。ToDoの一覧は入れない"),
+  decisions: schema.strings(
+    "決定事項。最後に決まった内容だけ。なければ空の配列",
+  ),
+  body: schema.string(
+    "テンプレートの見出しに沿った議事録の本文（Markdown）。ToDoの一覧は入れない",
+  ),
   unresolved: schema.strings("結論が出ないまま終わった話題。なければ空の配列"),
 });
 
@@ -48,11 +54,18 @@ export const TODOS_SCHEMA = schema.object({
     description: "ToDoの一覧。なければ空の配列",
     items: schema.object({
       task: schema.string("作業の内容（〜する）"),
-      assignee: schema.string("担当者。メンバー表にいる人はフルネーム、いない人は敬称を外した呼び方、決まっていなければ「未定」"),
+      assignee: schema.string(
+        "担当者。メンバー表にいる人はフルネーム、いない人は敬称を外した呼び方、決まっていなければ「未定」",
+      ),
       due: schema.string("期限（YYYY-MM-DD）。決まっていなければ「未定」"),
-      due_text: schema.string("期限について会話で言われたままの言葉。なければ空文字"),
+      due_text: schema.string(
+        "期限について会話で言われたままの言葉。なければ空文字",
+      ),
       topic: schema.string("関連する議題"),
-      owner_side: schema.string("自社の作業か、お客さんの作業か", ["自社", "先方"]),
+      owner_side: schema.string("自社の作業か、お客さんの作業か", [
+        "自社",
+        "先方",
+      ]),
     }),
   },
 });
@@ -79,13 +92,37 @@ export function buildWorkflow() {
     0,
     2,
     start("開始", [
-      { variable: "meeting_file", label: "会議のファイル", type: "file", required: true, allowed_file_types: ["audio", "document"] },
+      {
+        variable: "meeting_file",
+        label: "会議のファイル",
+        type: "file",
+        required: true,
+        allowed_file_types: ["audio", "document"],
+      },
       // 「名前（呼ばれ方）」を1行に1人。担当者の名前をそろえるのに使う
-      { variable: "members", label: "メンバー表", type: "paragraph", required: false, max_length: 2000 },
+      {
+        variable: "members",
+        label: "メンバー表",
+        type: "paragraph",
+        required: false,
+        max_length: 2000,
+      },
       // 期限の「来週の金曜」などを日付にするときの基準日（YYYY-MM-DD）。空なら今日
-      { variable: "meeting_date", label: "会議の日付", type: "text-input", required: false, max_length: 10 },
+      {
+        variable: "meeting_date",
+        label: "会議の日付",
+        type: "text-input",
+        required: false,
+        max_length: 10,
+      },
       // 社外の参加者・社名・製品名などのメモ。書き起こしで固有名詞を聞き違えないための手がかり
-      { variable: "glossary", label: "用語・参加者のメモ", type: "paragraph", required: false, max_length: 1000 },
+      {
+        variable: "glossary",
+        label: "用語・参加者のメモ",
+        type: "paragraph",
+        required: false,
+        max_length: 1000,
+      },
     ]),
   );
 
@@ -95,8 +132,20 @@ export function buildWorkflow() {
     1,
     2,
     ifElse("ファイルの種類", [
-      ["audio", [{ selector: [...FILE, "type"], operator: "in", value: ["audio"] }]],
-      ["vtt", [{ selector: [...FILE, "extension"], operator: "contains", value: "vtt" }]],
+      [
+        "audio",
+        [{ selector: [...FILE, "type"], operator: "in", value: ["audio"] }],
+      ],
+      [
+        "vtt",
+        [
+          {
+            selector: [...FILE, "extension"],
+            operator: "contains",
+            value: "vtt",
+          },
+        ],
+      ],
     ]),
   );
   g.link("start", "file_kind");
@@ -150,22 +199,49 @@ export function buildWorkflow() {
     codeNode(
       "話者名をそろえる",
       "apply_speakers.js",
-      { raw_text: ["transcribe", "text"], speakers: ["speaker_names", "structured_output", "speakers"] },
+      {
+        raw_text: ["transcribe", "text"],
+        speakers: ["speaker_names", "structured_output", "speakers"],
+      },
       { speakers: "array[object]", replaced_lines: "number" },
     ),
   );
   g.chain("transcribe", "speaker_names", "apply_speakers");
 
   // vttは文書抽出を使わない（Zoomの形式を読み違えることがあるため）。ファイルのURLから読む
-  g.add("vtt_fetch", 2, 2, httpGet("vttを読み込む", "{{#start.meeting_file.url#}}"));
-  g.add("vtt_clean", 3, 2, codeNode("vttの時刻の行を取り除く", "vtt_clean.js", { body: ["vtt_fetch", "body"] }, { cue_count: "number" }));
+  g.add(
+    "vtt_fetch",
+    2,
+    2,
+    httpGet("vttを読み込む", "{{#start.meeting_file.url#}}"),
+  );
+  g.add(
+    "vtt_clean",
+    3,
+    2,
+    codeNode(
+      "vttの時刻の行を取り除く",
+      "vtt_clean.js",
+      { body: ["vtt_fetch", "body"] },
+      { cue_count: "number" },
+    ),
+  );
   g.link("file_kind", "vtt_fetch", "vtt");
   g.link("vtt_fetch", "vtt_clean");
 
   g.add("extract", 2, 3.5, docExtractor("テキスト抽出", FILE));
   g.link("file_kind", "extract", "false");
 
-  g.add("merge", 5, 2, aggregator("本文をまとめる", [["apply_speakers", "text"], ["vtt_clean", "text"], ["extract", "text"]]));
+  g.add(
+    "merge",
+    5,
+    2,
+    aggregator("本文をまとめる", [
+      ["apply_speakers", "text"],
+      ["vtt_clean", "text"],
+      ["extract", "text"],
+    ]),
+  );
   g.link("apply_speakers", "merge");
   g.link("vtt_clean", "merge");
   g.link("extract", "merge");
@@ -178,11 +254,26 @@ export function buildWorkflow() {
     codeNode(
       "本文を整える",
       "prepare.js",
-      { text: ["merge", "output"], members: ["start", "members"], meeting_date: ["start", "meeting_date"], glossary: ["start", "glossary"] },
+      {
+        text: ["merge", "output"],
+        members: ["start", "members"],
+        meeting_date: ["start", "meeting_date"],
+        glossary: ["start", "glossary"],
+      },
       { char_count: "number" },
     ),
   );
-  g.add("readable", 7, 2, ifElse("読み取れたか", [["ok", [{ selector: ["prepare", "status"], operator: "is", value: "ok" }]]]));
+  g.add(
+    "readable",
+    7,
+    2,
+    ifElse("読み取れたか", [
+      [
+        "ok",
+        [{ selector: ["prepare", "status"], operator: "is", value: "ok" }],
+      ],
+    ]),
+  );
   g.chain("merge", "prepare", "readable");
 
   g.add(
@@ -221,7 +312,9 @@ export function buildWorkflow() {
     "pick_template",
     9,
     1.5,
-    codeNode("テンプレートを選ぶ", "pick_template.js", { classified_type: ["classify", "structured_output", "meeting_type"] }),
+    codeNode("テンプレートを選ぶ", "pick_template.js", {
+      classified_type: ["classify", "structured_output", "meeting_type"],
+    }),
   );
   g.link("classify", "pick_template");
 
@@ -309,7 +402,8 @@ export function buildWorkflow() {
   return workflowDsl(
     {
       name: APP_NAME,
-      description: "会議の音声や文字起こしのファイルから、議事録とToDoを作る（ポートフォリオ用の作成例）",
+      description:
+        "会議の音声や文字起こしのファイルから、議事録とToDoを作る（ポートフォリオ用の作成例）",
       icon: "📝",
     },
     g,

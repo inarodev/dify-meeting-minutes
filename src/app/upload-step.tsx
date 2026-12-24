@@ -21,17 +21,32 @@ const FORMATS_HELP = [
 ] as const;
 
 function size(bytes: number): string {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`;
+  return bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)}MB`
+    : `${Math.max(1, Math.round(bytes / 1024))}KB`;
 }
 
-export function UploadStep({ today, options, onOptionsChange, onStart, error }: Props) {
+export function UploadStep({
+  today,
+  options,
+  onOptionsChange,
+  onStart,
+  error,
+}: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [meetingDate, setMeetingDate] = useState(today);
   const [glossary, setGlossary] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const ids = { file: useId(), date: useId(), glossary: useId(), glossaryHelp: useId(), help: useId(), error: useId() };
+  const ids = {
+    file: useId(),
+    date: useId(),
+    glossary: useId(),
+    glossaryHelp: useId(),
+    help: useId(),
+    error: useId(),
+  };
 
   function choose(next: File | undefined) {
     if (!next) return;
@@ -52,7 +67,9 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">会議のファイルから、議事録とToDoを作ります</h1>
+          <h1 className="text-2xl font-bold">
+            会議のファイルから、議事録とToDoを作ります
+          </h1>
           <p className="mt-2 text-ink-soft">
             AIが議事録の下書きとToDoを作ります。担当者や期限が決まっていないものは、確認してから登録します。
           </p>
@@ -71,7 +88,9 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
             choose(e.dataTransfer.files[0]);
           }}
           className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-            dragging ? "border-pine bg-pine-pale" : "border-line-strong bg-surface"
+            dragging
+              ? "border-pine bg-pine-pale"
+              : "border-line-strong bg-surface"
           }`}
         >
           <input
@@ -90,7 +109,10 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
               <p className="tabular text-sm text-ink-soft">
                 {formatOf(file.name)?.label}・{size(file.size)}
               </p>
-              <label htmlFor={ids.file} className="inline-block cursor-pointer text-sm text-pine underline underline-offset-4">
+              <label
+                htmlFor={ids.file}
+                className="inline-block cursor-pointer text-sm text-pine underline underline-offset-4"
+              >
                 別のファイルを選ぶ
               </label>
             </div>
@@ -108,12 +130,19 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
           )}
         </div>
         {message && (
-          <p id={ids.error} role="alert" className="rounded-md border border-shu bg-shu-pale px-4 py-3 text-sm text-shu-deep">
+          <p
+            id={ids.error}
+            role="alert"
+            className="rounded-md border border-shu bg-shu-pale px-4 py-3 text-sm text-shu-deep"
+          >
             {message}
           </p>
         )}
 
-        <dl id={ids.help} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dl
+          id={ids.help}
+          className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"
+        >
           {FORMATS_HELP.map(([kind, text]) => (
             <div key={kind} className="contents">
               <dt className="font-bold text-ink-soft">{kind}</dt>
@@ -138,12 +167,15 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
             onChange={(e) => setMeetingDate(e.target.value)}
             className="tabular mt-2 w-full rounded-md border border-line-strong px-3 py-2"
           />
-          <p className="mt-1 text-sm text-ink-soft">「来週の金曜まで」などの期限は、この日を基準に日付にします</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            「来週の金曜まで」などの期限は、この日を基準に日付にします
+          </p>
         </div>
 
         <div>
           <label htmlFor={ids.glossary} className="block font-bold">
-            用語・参加者のメモ<span className="ml-2 text-sm font-normal text-ink-soft">任意</span>
+            用語・参加者のメモ
+            <span className="ml-2 text-sm font-normal text-ink-soft">任意</span>
           </label>
           <textarea
             id={ids.glossary}
@@ -168,7 +200,9 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
                 type="checkbox"
                 className="mt-1.5 size-4 accent-pine"
                 checked={options.calendar}
-                onChange={(e) => onOptionsChange({ ...options, calendar: e.target.checked })}
+                onChange={(e) =>
+                  onOptionsChange({ ...options, calendar: e.target.checked })
+                }
               />
               <span>Googleカレンダーに期限を登録する</span>
             </label>
@@ -177,12 +211,16 @@ export function UploadStep({ today, options, onOptionsChange, onStart, error }: 
                 type="checkbox"
                 className="mt-1.5 size-4 accent-pine"
                 checked={options.email}
-                onChange={(e) => onOptionsChange({ ...options, email: e.target.checked })}
+                onChange={(e) =>
+                  onOptionsChange({ ...options, email: e.target.checked })
+                }
               />
               <span>担当者にメールで通知する</span>
             </label>
           </div>
-          <p className="mt-2 text-sm text-ink-soft">担当者と期限がそろったToDoだけが対象です。あとでタスク表で決めたものも、その時点で登録・通知します</p>
+          <p className="mt-2 text-sm text-ink-soft">
+            担当者と期限がそろったToDoだけが対象です。あとでタスク表で決めたものも、その時点で登録・通知します
+          </p>
         </fieldset>
 
         <button

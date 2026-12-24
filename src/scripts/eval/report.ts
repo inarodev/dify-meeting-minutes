@@ -5,7 +5,14 @@ import type { Scenario } from "@/scripts/testdata/scenario";
 import { JUDGE_MODEL } from "@/scripts/eval/judge";
 import { percent, type Score, summarize } from "@/scripts/eval/score";
 
-export type Row = { id: string; format: string; scenario: Scenario; run?: RunInfo; score?: Score; error?: string };
+export type Row = {
+  id: string;
+  format: string;
+  scenario: Scenario;
+  run?: RunInfo;
+  score?: Score;
+  error?: string;
+};
 
 export const mark = (ok: boolean) => (ok ? "○" : "×");
 
@@ -37,13 +44,19 @@ export function detail(row: Row, result: MinutesResult): string {
     "## 決定事項",
     "",
     "正解：",
-    ...(exp.decisions.length ? exp.decisions.map((d) => `- ${d}`) : ["- （なし）"]),
+    ...(exp.decisions.length
+      ? exp.decisions.map((d) => `- ${d}`)
+      : ["- （なし）"]),
     "",
     "出力：",
-    ...(result.decisions.length ? result.decisions.map((d) => `- ${d}`) : ["- （なし）"]),
+    ...(result.decisions.length
+      ? result.decisions.map((d) => `- ${d}`)
+      : ["- （なし）"]),
     "",
     "決定事項に入れてはいけないもの：",
-    ...(exp.not_decisions.length ? exp.not_decisions.map((d) => `- ${d}`) : ["- （なし）"]),
+    ...(exp.not_decisions.length
+      ? exp.not_decisions.map((d) => `- ${d}`)
+      : ["- （なし）"]),
     `- 入ってしまった数：${s.decisions.leaked}`,
     "",
     "## 出力された議事録",
@@ -63,7 +76,8 @@ export function summaryMarkdown(rows: Row[], stamp: string): string {
   const scored = rows.filter((r) => r.score);
   const sum = summarize(scored.map((r) => r.score!));
   const table = rows.map((r) => {
-    if (!r.score) return `| ${r.id} | ${r.format} | 失敗：${(r.error ?? "").split("\n")[0]} | | | | | | |`;
+    if (!r.score)
+      return `| ${r.id} | ${r.format} | 失敗：${(r.error ?? "").split("\n")[0]} | | | | | | |`;
     const s = r.score;
     return [
       r.id,
@@ -88,7 +102,15 @@ export function summaryMarkdown(rows: Row[], stamp: string): string {
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   // 採点できた実行がないときは、割合を出さない（0件どうしの割合は満点になってしまうため）
-  if (!scored.length) return [...header, "採点できた実行がありません。", "", ...tableHeader, ...table.map((t) => `| ${t} |`), ""].join("\n");
+  if (!scored.length)
+    return [
+      ...header,
+      "採点できた実行がありません。",
+      "",
+      ...tableHeader,
+      ...table.map((t) => `| ${t} |`),
+      "",
+    ].join("\n");
   return [
     ...header,
     "| 項目 | 値 |",
@@ -107,4 +129,3 @@ export function summaryMarkdown(rows: Row[], stamp: string): string {
     "",
   ].join("\n");
 }
-

@@ -16,6 +16,15 @@ export default async function Home() {
   const source = await loadMembers();
   const memberNote =
     source.warning ??
-    (source.from === "file" ? "メンバー表は初期値（src/data/members.json）を使っています。GASを設定すると、スプレッドシートのメンバー表を使います" : undefined);
-  return <MinutesApp members={source.members} memberNote={memberNote} gasReady={gasConfigured()} today={todayJst()} />;
+    (source.from === "file"
+      ? "メンバー表は初期値（src/data/members.json）を使っています。GASを設定すると、スプレッドシートのメンバー表を使います"
+      : undefined);
+  return (
+    <MinutesApp
+      members={source.members}
+      memberNote={memberNote}
+      gasReady={gasConfigured()}
+      today={todayJst()}
+    />
+  );
 }

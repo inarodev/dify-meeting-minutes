@@ -4,14 +4,43 @@
 //   audio.wav・audio.mp3・audio.m4a：sayで話者ごとに声を変えて読み上げ、つないだもの
 //   transcript.txt・transcript.md・zoom.vtt・teams.vtt・transcript.docx・transcript.pdf：文字起こしの各形式
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ffmpegPath from "ffmpeg-static";
-import { type Timed, toHtml, toMarkdown, toTxt, toVtt } from "@/scripts/testdata/formats";
-import { checkScenario, loadPeople, loadScenario, OUT_DIR, peopleByCall, type Scenario, scenarioIds } from "@/scripts/testdata/scenario";
-import { concat, durationMs, gain, type Pcm, readWav, seededRandom, silence, writeWav } from "@/scripts/testdata/wav";
+import {
+  type Timed,
+  toHtml,
+  toMarkdown,
+  toTxt,
+  toVtt,
+} from "@/scripts/testdata/formats";
+import {
+  checkScenario,
+  loadPeople,
+  loadScenario,
+  OUT_DIR,
+  peopleByCall,
+  type Scenario,
+  scenarioIds,
+} from "@/scripts/testdata/scenario";
+import {
+  concat,
+  durationMs,
+  gain,
+  type Pcm,
+  readWav,
+  seededRandom,
+  silence,
+  writeWav,
+} from "@/scripts/testdata/wav";
 
 const SAMPLE_RATE = 22050;
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -19,8 +48,17 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const NOISY_GAINS = [1, 0.55, 0.8, 0.65];
 
 function ffmpeg(args: string[]) {
-  if (!ffmpegPath) throw new Error("ffmpeg-staticのffmpegが見つかりません（npm installをやり直す）");
-  execFileSync(ffmpegPath, ["-hide_banner", "-loglevel", "error", "-y", ...args]);
+  if (!ffmpegPath)
+    throw new Error(
+      "ffmpeg-staticのffmpegが見つかりません（npm installをやり直す）",
+    );
+  execFileSync(ffmpegPath, [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    ...args,
+  ]);
 }
 
 /** 1行をsayで読み上げる。文字はファイルで渡す（先頭が「-」の文などをオプションと取り違えないため） */
@@ -28,7 +66,16 @@ function say(text: string, voice: string, work: string): Pcm {
   const textFile = join(work, "line.txt");
   const wavFile = join(work, "line.wav");
   writeFileSync(textFile, text);
-  execFileSync("say", ["-v", voice, "--file-format=WAVE", `--data-format=LEI16@${SAMPLE_RATE}`, "-o", wavFile, "-f", textFile]);
+  execFileSync("say", [
+    "-v",
+    voice,
+    "--file-format=WAVE",
+    `--data-format=LEI16@${SAMPLE_RATE}`,
+    "-o",
+    wavFile,
+    "-f",
+    textFile,
+  ]);
   return readWav(readFileSync(wavFile));
 }
 
@@ -43,14 +90,27 @@ function synthesize(s: Scenario, work: string): { pcm: Pcm; timed: Timed[] } {
     const person = people.get(line.speaker)!;
     if (i > 0) {
       // 話者が変わるときは間を空ける。同じ人が続けるときは短く
-      const gap = line.speaker === s.lines[i - 1]!.speaker ? 150 : 250 + Math.round(random() * 400);
+      const gap =
+        line.speaker === s.lines[i - 1]!.speaker
+          ? 150
+          : 250 + Math.round(random() * 400);
       parts.push(silence(SAMPLE_RATE, gap));
       at += gap;
     }
     let voice = say(line.text, person.voice, work).samples;
-    if (s.noise) voice = gain(voice, NOISY_GAINS[s.speakers.indexOf(line.speaker) % NOISY_GAINS.length]!);
+    if (s.noise)
+      voice = gain(
+        voice,
+        NOISY_GAINS[s.speakers.indexOf(line.speaker) % NOISY_GAINS.length]!,
+      );
     const ms = durationMs(voice, SAMPLE_RATE);
-    timed.push({ speaker: line.speaker, name: person.name, text: line.text, startMs: at, endMs: at + ms });
+    timed.push({
+      speaker: line.speaker,
+      name: person.name,
+      text: line.text,
+      startMs: at,
+      endMs: at + ms,
+    });
     parts.push(voice);
     at += ms;
   });
@@ -62,7 +122,8 @@ function render(id: string) {
   const s = loadScenario(id);
   const people = loadPeople();
   const problems = checkScenario(s, people);
-  if (problems.length) throw new Error(`${id}の台本に問題があります\n- ${problems.join("\n- ")}`);
+  if (problems.length)
+    throw new Error(`${id}の台本に問題があります\n- ${problems.join("\n- ")}`);
 
   const dir = join(OUT_DIR, id);
   rmSync(dir, { recursive: true, force: true });
@@ -78,18 +139,43 @@ function render(id: string) {
       // ピンクノイズ（空調やざわつき）と、低いハム音を混ぜる
       const seconds = (pcm.samples.length / SAMPLE_RATE).toFixed(2);
       ffmpeg([
-        "-i", clean,
+        "-i",
+        clean,
         "-filter_complex",
         `anoisesrc=color=pink:amplitude=0.06:sample_rate=${SAMPLE_RATE}:duration=${seconds}[n];` +
           `sine=frequency=60:sample_rate=${SAMPLE_RATE}:duration=${seconds},volume=0.03[h];` +
           "[0:a][n][h]amix=inputs=3:duration=first:normalize=0[out]",
-        "-map", "[out]", "-ac", "1", wav,
+        "-map",
+        "[out]",
+        "-ac",
+        "1",
+        wav,
       ]);
     } else {
       writeFileSync(wav, readFileSync(clean));
     }
-    ffmpeg(["-i", wav, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", join(dir, "audio.mp3")]);
-    ffmpeg(["-i", wav, "-ac", "1", "-c:a", "aac", "-b:a", "64k", join(dir, "audio.m4a")]);
+    ffmpeg([
+      "-i",
+      wav,
+      "-ac",
+      "1",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "64k",
+      join(dir, "audio.mp3"),
+    ]);
+    ffmpeg([
+      "-i",
+      wav,
+      "-ac",
+      "1",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "64k",
+      join(dir, "audio.m4a"),
+    ]);
 
     // 文字起こしの各形式
     writeFileSync(join(dir, "transcript.txt"), toTxt(s, people));
@@ -98,18 +184,30 @@ function render(id: string) {
     writeFileSync(join(dir, "teams.vtt"), toVtt(timed, "teams"));
     const html = join(work, "transcript.html");
     writeFileSync(html, toHtml(s, people));
-    execFileSync("textutil", ["-convert", "docx", "-output", join(dir, "transcript.docx"), html]);
-    execFileSync(CHROME, [
-      "--headless",
-      "--disable-gpu",
-      "--no-pdf-header-footer",
-      `--user-data-dir=${join(work, "chrome")}`,
-      `--print-to-pdf=${join(dir, "transcript.pdf")}`,
-      pathToFileURL(html).href,
-    ], { stdio: "ignore" });
+    execFileSync("textutil", [
+      "-convert",
+      "docx",
+      "-output",
+      join(dir, "transcript.docx"),
+      html,
+    ]);
+    execFileSync(
+      CHROME,
+      [
+        "--headless",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        `--user-data-dir=${join(work, "chrome")}`,
+        `--print-to-pdf=${join(dir, "transcript.pdf")}`,
+        pathToFileURL(html).href,
+      ],
+      { stdio: "ignore" },
+    );
 
     const seconds = Math.round(pcm.samples.length / SAMPLE_RATE);
-    console.log(`${id}：${s.lines.length}行、${Math.floor(seconds / 60)}分${seconds % 60}秒${s.noise ? "（雑音あり）" : ""}`);
+    console.log(
+      `${id}：${s.lines.length}行、${Math.floor(seconds / 60)}分${seconds % 60}秒${s.noise ? "（雑音あり）" : ""}`,
+    );
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

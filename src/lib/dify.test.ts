@@ -45,8 +45,18 @@ describe("ファイルの形式", () => {
   });
 
   it("ワークフローの入力は、音声ならaudio、それ以外はdocument", () => {
-    const uploaded = { id: "f1", name: "", size: 0, extension: "", mime_type: "" };
-    assert.deepEqual(fileInput(uploaded, "a.wav"), { type: "audio", transfer_method: "local_file", upload_file_id: "f1" });
+    const uploaded = {
+      id: "f1",
+      name: "",
+      size: 0,
+      extension: "",
+      mime_type: "",
+    };
+    assert.deepEqual(fileInput(uploaded, "a.wav"), {
+      type: "audio",
+      transfer_method: "local_file",
+      upload_file_id: "f1",
+    });
     assert.equal(fileInput(uploaded, "a.pdf").type, "document");
   });
 });

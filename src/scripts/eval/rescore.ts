@@ -10,28 +10,50 @@ import { detail, mark, type Row, summaryMarkdown } from "@/scripts/eval/report";
 import { score } from "@/scripts/eval/score";
 
 const src = process.argv[2];
-if (!src) throw new Error("採点し直すフォルダを指定してください（例：npm run eval:rescore -- reports/eval/20261216-132928）");
-const saved = JSON.parse(readFileSync(join(ROOT, src, "results.json"), "utf8")) as { id: string; format: string; run?: RunInfo }[];
+if (!src)
+  throw new Error(
+    "採点し直すフォルダを指定してください（例：npm run eval:rescore -- reports/eval/20261216-132928）",
+  );
+const saved = JSON.parse(
+  readFileSync(join(ROOT, src, "results.json"), "utf8"),
+) as { id: string; format: string; run?: RunInfo }[];
 const people = loadPeople();
 const guests = new Map(people.guests.map((g) => [g.name, g.call]));
-const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" }).replace(/[-:]/g, "").replace(" ", "-");
+const stamp = new Date()
+  .toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" })
+  .replace(/[-:]/g, "")
+  .replace(" ", "-");
 const dir = join(ROOT, src, `rescored-${stamp}`);
 mkdirSync(dir, { recursive: true });
 
 const rows: Row[] = [];
 for (const item of saved) {
-  const row: Row = { id: item.id, format: item.format, scenario: loadScenario(item.id), run: item.run };
+  const row: Row = {
+    id: item.id,
+    format: item.format,
+    scenario: loadScenario(item.id),
+    run: item.run,
+  };
   rows.push(row);
   const result = item.run?.result;
   if (!result || result.status !== "ok") {
     row.error = "保存した結果に議事録がない";
     continue;
   }
-  row.score = score(row.scenario, result, await judge(row.scenario, result), guests);
+  row.score = score(
+    row.scenario,
+    result,
+    await judge(row.scenario, result),
+    guests,
+  );
   writeFileSync(join(dir, `${row.id}__${row.format}.md`), detail(row, result));
   const s = row.score;
-  console.log(`${row.id} ${row.format}：種類${mark(s.typeOk)} ToDo ${s.todos.matched}/${s.todos.expected}（出力${s.todos.actual}）担当者${s.todos.assigneeOk} 期限${s.todos.dueOk} 決定事項${s.decisions.matched}/${s.decisions.expected} 混入${s.decisions.leaked}`);
+  console.log(
+    `${row.id} ${row.format}：種類${mark(s.typeOk)} ToDo ${s.todos.matched}/${s.todos.expected}（出力${s.todos.actual}）担当者${s.todos.assigneeOk} 期限${s.todos.dueOk} 決定事項${s.decisions.matched}/${s.decisions.expected} 混入${s.decisions.leaked}`,
+  );
 }
 writeFileSync(join(dir, "summary.md"), summaryMarkdown(rows, stamp));
-console.log(`\n${summaryMarkdown(rows, stamp).split("\n").slice(2, 15).join("\n")}`);
+console.log(
+  `\n${summaryMarkdown(rows, stamp).split("\n").slice(2, 15).join("\n")}`,
+);
 console.log(`\n詳しい結果：${src}/rescored-${stamp}/`);

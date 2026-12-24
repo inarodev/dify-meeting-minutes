@@ -1,7 +1,11 @@
 "use server";
 // 画面の「登録する」から呼ぶ。議事録のMarkdownを作り直し、GASに送る
 import { z } from "zod";
-import { gasConfigFromEnv, type RegisterResult, registerMeeting } from "@/lib/gas";
+import {
+  gasConfigFromEnv,
+  type RegisterResult,
+  registerMeeting,
+} from "@/lib/gas";
 import { refreshHistory } from "@/lib/history-source";
 import { MEETING_TYPES } from "@/lib/meeting-types";
 import { decisionsSummary, renderMinutes } from "@/lib/minutes";
@@ -11,7 +15,12 @@ import { validDate } from "@/lib/upload-check";
 const inputSchema = z.object({
   draft: z.object({
     title: z.string().trim().min(1, "会議名を入れてください").max(200),
-    held_at: z.string().regex(/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/, "日時の形が正しくありません"),
+    held_at: z
+      .string()
+      .regex(
+        /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/,
+        "日時の形が正しくありません",
+      ),
     meeting_type: z.enum(MEETING_TYPES),
     participants: z.array(z.string()).max(50),
     decisions: z.array(z.string()).max(50),
@@ -20,8 +29,17 @@ const inputSchema = z.object({
     todos: z
       .array(
         todoSchema.extend({
-          task: z.string().trim().min(1, "ToDoの内容が空の行があります").max(500),
-          due: z.string().refine((d) => d === "未定" || validDate(d), "期限の日付が正しくありません（2000年〜2099年）"),
+          task: z
+            .string()
+            .trim()
+            .min(1, "ToDoの内容が空の行があります")
+            .max(500),
+          due: z
+            .string()
+            .refine(
+              (d) => d === "未定" || validDate(d),
+              "期限の日付が正しくありません（2000年〜2099年）",
+            ),
         }),
       )
       .max(50),
@@ -31,11 +49,18 @@ const inputSchema = z.object({
 });
 
 export type RegisterRequest = z.input<typeof inputSchema>;
-export type RegisterResponse = { ok: true; result: RegisterResult } | { ok: false; error: string };
+export type RegisterResponse =
+  { ok: true; result: RegisterResult } | { ok: false; error: string };
 
-export async function register(request: RegisterRequest): Promise<RegisterResponse> {
+export async function register(
+  request: RegisterRequest,
+): Promise<RegisterResponse> {
   const parsed = inputSchema.safeParse(request);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "入力が正しくありません" };
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "入力が正しくありません",
+    };
   const { draft, options, sourceFile } = parsed.data;
   try {
     const result = await registerMeeting(gasConfigFromEnv(), {
