@@ -87,11 +87,12 @@ function synthesize(s: Scenario, work: string): { pcm: Pcm; timed: Timed[] } {
   const timed: Timed[] = [];
   let at = 600;
   s.lines.forEach((line, i) => {
-    const person = people.get(line.speaker)!;
+    const person = people.get(line.speaker);
+    if (!person) throw new Error(`知らない話者です：${line.speaker}`);
     if (i > 0) {
       // 話者が変わるときは間を空ける。同じ人が続けるときは短く
       const gap =
-        line.speaker === s.lines[i - 1]!.speaker
+        line.speaker === s.lines[i - 1].speaker
           ? 150
           : 250 + Math.round(random() * 400);
       parts.push(silence(SAMPLE_RATE, gap));
@@ -101,7 +102,7 @@ function synthesize(s: Scenario, work: string): { pcm: Pcm; timed: Timed[] } {
     if (s.noise)
       voice = gain(
         voice,
-        NOISY_GAINS[s.speakers.indexOf(line.speaker) % NOISY_GAINS.length]!,
+        NOISY_GAINS[s.speakers.indexOf(line.speaker) % NOISY_GAINS.length],
       );
     const ms = durationMs(voice, SAMPLE_RATE);
     timed.push({

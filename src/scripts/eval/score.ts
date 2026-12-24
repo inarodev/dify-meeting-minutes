@@ -1,17 +1,24 @@
 // 評価の採点。正解データ（testdata/scenarios）と、Difyのワークフローの出力を比べる。
 // ToDo・決定事項の「どれとどれが同じか」の対応づけはLLM（judge.ts）に任せ、担当者と期限はここで機械的に比べる
+import { z } from "zod";
 import type { MinutesResult } from "@/schemas/minutes";
 import type { Scenario } from "@/scripts/testdata/scenario";
 
 /** 対応づけ（番号は1から） */
-export type Pairs = { expected: number; actual: number }[];
+const pairsSchema = z.array(
+  z.object({ expected: z.number(), actual: z.number() }),
+);
+
 // declined：撤回された案を「見送る」と書いた出力の決定事項の番号。正しい記録なので、余計な決定事項にも混入にも数えない
-export type Matching = {
-  todo_pairs: Pairs;
-  decision_pairs: Pairs;
-  leaked: number[];
-  declined?: number[];
-};
+export const matchingSchema = z.object({
+  todo_pairs: pairsSchema,
+  decision_pairs: pairsSchema,
+  leaked: z.array(z.number()),
+  declined: z.array(z.number()).optional(),
+});
+
+export type Pairs = z.infer<typeof pairsSchema>;
+export type Matching = z.infer<typeof matchingSchema>;
 
 export type TodoCheck = {
   expected: Scenario["expected"]["todos"][number];
@@ -84,10 +91,17 @@ function sameAssignee(
   return !!call && compact(actual) === compact(call);
 }
 
+// 採点に使う項目だけを受け取る（テストで、必要な項目だけのデータを渡せるようにする）
+export type ScoredScenario = Pick<Scenario, "meeting_type" | "expected">;
+export type ScoredResult = Pick<
+  MinutesResult,
+  "meeting_type" | "decisions" | "todos"
+>;
+
 /** guests：先方の人のフルネーム → 呼び方 */
 export function score(
-  scenario: Scenario,
-  result: MinutesResult,
+  scenario: ScoredScenario,
+  result: ScoredResult,
   matching: Matching,
   guests = new Map<string, string>(),
 ): Score {

@@ -3,17 +3,23 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import type { DifyConfig } from "@/config/env";
 import { fileInput, runWorkflow, uploadFile } from "@/lib/dify";
-import { type WorkflowResult, workflowOutputSchema } from "@/schemas/minutes";
+import { z } from "zod";
+import { workflowOutputSchema, workflowResultSchema } from "@/schemas/minutes";
 
-export type RunInfo = {
-  result: WorkflowResult;
-  status: string;
-  seconds: number;
-  totalTokens: number;
+// 評価の結果（results.json）に保存し、採点し直すときに読み込む
+export const runInfoSchema = z.object({
+  result: workflowResultSchema,
+  status: z.string(),
+  seconds: z.number(),
+  totalTokens: z.number(),
   // ノードごとの所要時間（秒）。再試行が入ったノードは、その回数も
-  nodes: { title: string; seconds: number; status: string }[];
-  retries: string[];
-};
+  nodes: z.array(
+    z.object({ title: z.string(), seconds: z.number(), status: z.string() }),
+  ),
+  retries: z.array(z.string()),
+});
+
+export type RunInfo = z.infer<typeof runInfoSchema>;
 
 type Inputs = { members: string; meetingDate: string; glossary?: string };
 

@@ -292,7 +292,7 @@ export class Graph {
     this.edges.push({ source, sourceHandle, target });
   }
   chain(...ids: string[]) {
-    ids.slice(1).forEach((id, i) => this.link(ids[i]!, id));
+    ids.slice(1).forEach((id, i) => this.link(ids[i], id));
   }
 }
 

@@ -1,17 +1,13 @@
 // GASのメンバー表の初期値（gas/members.js）を、src/data/members.jsonから作る（npm run build:gas）。
 // メールアドレスは入れない（GASのsetupが、スクリプトプロパティのDEMO_EMAILを入れる）
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import data from "@/data/members.json";
 
 const ROOT = join(import.meta.dirname, "../..");
 
 export function renderMembers(): string {
-  const { members } = JSON.parse(
-    readFileSync(join(ROOT, "src/data/members.json"), "utf8"),
-  ) as {
-    members: { name: string; call: string }[];
-  };
-  const rows = members.map(
+  const rows = data.members.map(
     (m) => `  ${JSON.stringify({ name: m.name, call: m.call })},`,
   );
   return [

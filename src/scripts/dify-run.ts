@@ -3,8 +3,15 @@
 // 結果のJSONはreports/dify-run/に保存する（コミットしない）
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { z } from "zod";
 import { difyConfigFromEnv } from "@/config/env";
 import { fileInput, runWorkflow, uploadFile } from "@/lib/dify";
+import { errorMessage } from "@/lib/utils";
+
+const causeSchema = z.object({
+  code: z.string().optional(),
+  message: z.string().optional(),
+});
 
 const REPORT_DIR = join(import.meta.dirname, "../../reports/dify-run");
 const USER = "dify-run-script";
@@ -62,9 +69,8 @@ async function runOne(path: string) {
     `結果：${finished.status}（${((Date.now() - started) / 1000).toFixed(1)}秒、${finished.total_tokens ?? "?"}トークン）`,
   );
   if (finished.error) console.log(`エラー：${finished.error}`);
-  for (const [key, value] of Object.entries(
-    (finished.outputs as Record<string, unknown>) ?? {},
-  )) {
+  const outputs = z.record(z.string(), z.unknown()).safeParse(finished.outputs);
+  for (const [key, value] of Object.entries(outputs.data ?? {})) {
     if (value !== null) console.log(`- ${key}：${preview(value)}`);
   }
 
@@ -87,10 +93,12 @@ for (const path of paths) {
   try {
     await runOne(path);
   } catch (error) {
-    const cause = (error as Error).cause as
-      { code?: string; message?: string } | undefined;
+    // fetchの失敗は、理由（ECONNRESETなど）がcauseに入る
+    const cause = causeSchema.safeParse(
+      error instanceof Error ? error.cause : undefined,
+    ).data;
     console.error(
-      `失敗：${path}\n${(error as Error).message}${cause ? `（${cause.code ?? cause.message}）` : ""}`,
+      `失敗：${path}\n${errorMessage(error)}${cause ? `（${cause.code ?? cause.message}）` : ""}`,
     );
     process.exitCode = 1;
   }

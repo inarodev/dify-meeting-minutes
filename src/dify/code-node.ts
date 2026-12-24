@@ -2,8 +2,11 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import vm from "node:vm";
+import { z } from "zod";
 
 const ROOT = join(import.meta.dirname, "../..");
+
+const outputSchema = z.record(z.string(), z.unknown());
 
 /** dify/templates/の議事録のテンプレート（ファイル名 → 中身） */
 function templates(): Record<string, string> {
@@ -37,9 +40,12 @@ export function codeNodeSource(fileName: string): string {
 export function loadCodeNode(
   fileName: string,
 ): (inputs: Record<string, unknown>) => Record<string, unknown> {
-  const main = vm.runInNewContext(`${codeNodeSource(fileName)}\nmain;`) as (
-    inputs: unknown,
-  ) => unknown;
+  const main: unknown = vm.runInNewContext(
+    `${codeNodeSource(fileName)}\nmain;`,
+  );
+  if (typeof main !== "function") {
+    throw new Error(`${fileName}にmain関数がありません`);
+  }
   return (inputs) =>
-    JSON.parse(JSON.stringify(main(inputs))) as Record<string, unknown>;
+    outputSchema.parse(JSON.parse(JSON.stringify(main(inputs))));
 }

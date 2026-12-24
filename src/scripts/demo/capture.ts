@@ -5,9 +5,10 @@
 //   音声ではなく文字起こしのファイルで撮る：--file transcript.txt
 // 書き出し先：demo-output/（スクリーンショットと、録画のwebm）。台本を指定したときはdemo-output/<台本>/
 // 登録はカレンダーとメールのオプションを外して行う（予定とメールを増やさないため）
-import { mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { loadPeople, loadScenario } from "@/scripts/testdata/scenario";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const args = process.argv.slice(2);
@@ -16,24 +17,21 @@ const SCENARIO =
   "02-restatement";
 const REVIEW_ONLY = args.includes("--review-only");
 const fileArg = args.indexOf("--file");
-const FILE_NAME = fileArg === -1 ? "audio.mp3" : args[fileArg + 1]!;
+const FILE_NAME =
+  (fileArg === -1 ? undefined : args[fileArg + 1]) ?? "audio.mp3";
 const OUT = join(
   ROOT,
   "demo-output",
   SCENARIO === "02-restatement" ? "" : SCENARIO,
 );
 const FILE = join(ROOT, `testdata/out/${SCENARIO}/${FILE_NAME}`);
-const scenario = JSON.parse(
-  readFileSync(join(ROOT, `testdata/scenarios/${SCENARIO}.json`), "utf8"),
-) as { held_at: string; speakers: string[] };
+const scenario = loadScenario(SCENARIO);
 const MEETING_DATE = scenario.held_at.slice(0, 10);
 // 用語・参加者のメモ：社外の人が出る会議だけ書く（自社名はサーバーが足す）
-const people = JSON.parse(
-  readFileSync(join(ROOT, "src/data/members.json"), "utf8"),
-) as { guests: { name: string; call: string; company: string }[] };
+const people = loadPeople();
 const outside = people.guests.filter((g) => scenario.speakers.includes(g.call));
 const GLOSSARY = outside.length
-  ? `${outside[0]!.company.replace(/（.*?）/g, "")}の${outside.map((g) => `${g.call}さん`).join("、")}`
+  ? `${(outside[0].company ?? "").replace(/（.*?）/g, "")}の${outside.map((g) => `${g.call}さん`).join("、")}`
   : "";
 const VIEWPORT = { width: 1440, height: 900 };
 
@@ -99,7 +97,7 @@ if (await undecidedAssignee.count()) {
   const options = await select.locator("option").allTextContents();
   await select.selectOption(options.find((o) => o !== "未定") ?? "未定");
 } else if (emptyDates.length) {
-  const input = emptyDates[0]!;
+  const input = emptyDates[0];
   await input.scrollIntoViewIfNeeded();
   await pause(800);
   await input.fill("2026-12-18");

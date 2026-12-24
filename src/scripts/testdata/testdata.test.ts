@@ -95,7 +95,7 @@ describe("文字起こしの形式", () => {
   });
 
   it("1行を文ごとの字幕に分け、時間を文字数で割り振る", () => {
-    const cues = splitCues(timed[0]!);
+    const cues = splitCues(timed[0]);
     assert.deepEqual(
       cues.map((c) => [c.text, c.startMs, c.endMs]),
       [

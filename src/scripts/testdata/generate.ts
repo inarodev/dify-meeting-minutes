@@ -3,7 +3,9 @@
 // 作ったあとは、npm run testdata:render で音声と文字起こしのファイルにする
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 import { loadCodeNode } from "@/dify/code-node";
+import { errorMessage } from "@/lib/utils";
 import { generateJson } from "@/scripts/lib/gemini";
 import { PATTERNS, type Pattern } from "@/scripts/testdata/patterns";
 import {
@@ -82,23 +84,30 @@ const GENERATED_SCHEMA = {
   additionalProperties: false,
 };
 
-type Generated = Pick<Scenario, "title" | "lines" | "expected">;
+const generatedSchema = scenarioSchema.pick({
+  title: true,
+  lines: true,
+  expected: true,
+});
 
 function userPrompt(p: Pattern, problems: string[]): string {
   const people = loadPeople();
   const byCall = peopleByCall(people);
   const speakers = p.speakers.map((call) => {
-    const x = byCall.get(call)!;
+    const x = byCall.get(call);
+    if (!x) throw new Error(`知らない話者です：${call}`);
     return `- ${x.name}（呼ばれ方：${x.call}、${x.company ?? people.company}、${x.role}）`;
   });
   const members = people.members.map(
     (m) => `- ${m.name}（呼ばれ方：${m.call}、${m.role}）`,
   );
   // 日付の早見表は、Difyのコードノード（本文を整える）と同じものを使う
-  const calendar = loadCodeNode("prepare.js")({
-    text: "",
-    meeting_date: p.held_at.slice(0, 10),
-  }).calendar as string;
+  const calendar = z.string().parse(
+    loadCodeNode("prepare.js")({
+      text: "",
+      meeting_date: p.held_at.slice(0, 10),
+    }).calendar,
+  );
   return [
     `会議の種類：${p.meeting_type}`,
     `テストで確かめること：${p.pattern}`,
@@ -146,11 +155,12 @@ async function generate(p: Pattern) {
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     console.log(`${p.id}：${MODEL}で生成中（${attempt}回目）…`);
     const started = Date.now();
-    const generated = await generateJson<Generated>({
+    const generated = await generateJson({
       model: MODEL,
       system: SYSTEM,
       user: userPrompt(p, problems),
       schema: GENERATED_SCHEMA,
+      output: generatedSchema,
     });
     const scenario = scenarioSchema.parse({
       id: p.id,
@@ -205,7 +215,7 @@ for (const p of targets) {
   try {
     await generate(p);
   } catch (error) {
-    console.error(`  失敗：${(error as Error).message}`);
+    console.error(`  失敗：${errorMessage(error)}`);
     process.exitCode = 1;
   }
 }

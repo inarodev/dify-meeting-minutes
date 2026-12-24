@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import vm from "node:vm";
+import { z } from "zod";
 import { renderMembers } from "@/scripts/build-gas";
 
 const dir = join(import.meta.dirname, "../../gas");
@@ -28,6 +29,7 @@ type Gas = {
   MEMBERS: { name: string; call: string }[];
 };
 
+// vmで読み込んだGASのコードには型がないので、テストで使う関数の形をここで決める
 const gas = vm.runInNewContext(
   `${source}\n({ parseMarkdown, parseBold, decideTaskActions, validateRegister, taskRow, toDate, TASK_COLUMNS, MEMBERS })`,
   { console },
@@ -137,7 +139,9 @@ describe("GAS：登録の内容", () => {
   it("足りない項目を見つける", () => {
     // GASの実行環境で作った配列なので、JSONを通して比べる
     const errors = (req: unknown) =>
-      JSON.parse(JSON.stringify(gas.validateRegister(req))) as string[];
+      z
+        .array(z.string())
+        .parse(JSON.parse(JSON.stringify(gas.validateRegister(req))));
     assert.deepEqual(errors({ meeting, todos: [] }), []);
     assert.deepEqual(errors({ meeting: { title: "定例" }, todos: [{}] }), [
       "meeting.held_atがありません",

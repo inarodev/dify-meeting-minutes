@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { difyConfigFromEnv } from "@/config/env";
+import { errorMessage } from "@/lib/utils";
 import { membersForDify } from "@/lib/members";
 import { runMinutes } from "@/scripts/lib/run-minutes";
 import {
@@ -38,7 +39,7 @@ function parseArgs(argv: string[]) {
   const ids: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--format") formats.push(argv[++i] ?? "");
-    else ids.push(argv[i]!);
+    else ids.push(argv[i]);
   }
   const fmt = formats.includes("all")
     ? FORMATS
@@ -107,13 +108,16 @@ for (const id of ids) {
         await judge(scenario, result),
         guests,
       );
-      writeFileSync(join(dir, `${id}__${format}.md`), detail(row, result));
+      writeFileSync(
+        join(dir, `${id}__${format}.md`),
+        detail(row, { run: row.run, score: row.score, result }),
+      );
       const s = row.score;
       console.log(
         `種類${mark(s.typeOk)} ToDo ${s.todos.matched}/${s.todos.expected}（出力${s.todos.actual}）担当者${s.todos.assigneeOk} 期限${s.todos.dueOk} 決定事項${s.decisions.matched}/${s.decisions.expected} 混入${s.decisions.leaked}（${row.run.seconds.toFixed(0)}秒）`,
       );
     } catch (error) {
-      row.error = (error as Error).message;
+      row.error = errorMessage(error);
       console.log(`失敗：${row.error.split("\n")[0]}`);
     }
   }

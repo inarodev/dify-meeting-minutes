@@ -17,22 +17,23 @@ export type Row = {
 export const mark = (ok: boolean) => (ok ? "○" : "×");
 
 /** 会議ごとの比較（正解と出力のToDo・決定事項、議事録の全文） */
-export function detail(row: Row, result: MinutesResult): string {
-  const s = row.score!;
+type Scored = { run: RunInfo; score: Score; result: MinutesResult };
+
+export function detail(row: Row, { run, score: s, result }: Scored): string {
   const exp = row.scenario.expected;
   const todoRows = s.todoChecks.map((c) => {
     const a = c.actual;
     return `| ${c.expected.task} | ${a ? a.task : "（なし）"} | ${c.expected.assignee} | ${a ? `${a.assignee} ${mark(c.assigneeOk)}` : "-"} | ${c.expected.due} | ${a ? `${a.due} ${mark(c.dueOk)}` : "-"} |`;
   });
   const extra = s.extraTodos.map((n) => {
-    const a = result.todos[n - 1]!;
+    const a = result.todos[n - 1];
     return `| （正解にない） | ${a.task} | - | ${a.assignee} | - | ${a.due} |`;
   });
   return [
     `# ${row.id}（${row.scenario.pattern}）・${row.format}`,
     "",
     `- 会議の種類：正解「${row.scenario.meeting_type}」、出力「${result.meeting_type}」${mark(s.typeOk)}（理由：${result.meeting_type_reason ?? ""}）`,
-    `- 所要時間：${row.run!.seconds.toFixed(1)}秒、${row.run!.totalTokens}トークン${row.run!.retries.length ? `、再試行${row.run!.retries.length}回` : ""}`,
+    `- 所要時間：${run.seconds.toFixed(1)}秒、${run.totalTokens}トークン${run.retries.length ? `、再試行${run.retries.length}回` : ""}`,
     "",
     "## ToDo",
     "",
@@ -73,8 +74,8 @@ export function detail(row: Row, result: MinutesResult): string {
 }
 
 export function summaryMarkdown(rows: Row[], stamp: string): string {
-  const scored = rows.filter((r) => r.score);
-  const sum = summarize(scored.map((r) => r.score!));
+  const scores = rows.flatMap((r) => (r.score ? [r.score] : []));
+  const sum = summarize(scores);
   const table = rows.map((r) => {
     if (!r.score)
       return `| ${r.id} | ${r.format} | 失敗：${(r.error ?? "").split("\n")[0]} | | | | | | |`;
@@ -88,13 +89,13 @@ export function summaryMarkdown(rows: Row[], stamp: string): string {
       `${s.todos.dueOk}/${s.todos.matched}`,
       `${s.decisions.matched}/${s.decisions.expected}（出力${s.decisions.actual}）`,
       String(s.decisions.leaked),
-      `${r.run!.seconds.toFixed(0)}秒`,
+      r.run ? `${r.run.seconds.toFixed(0)}秒` : "-",
     ].join(" | ");
   });
   const header = [
     `# 評価の結果（${stamp}）`,
     "",
-    `採点の対応づけ：${JUDGE_MODEL}。実行${rows.length}件、うち失敗${rows.length - scored.length}件`,
+    `採点の対応づけ：${JUDGE_MODEL}。実行${rows.length}件、うち失敗${rows.length - scores.length}件`,
     "",
   ];
   const tableHeader = [
@@ -102,7 +103,7 @@ export function summaryMarkdown(rows: Row[], stamp: string): string {
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   // 採点できた実行がないときは、割合を出さない（0件どうしの割合は満点になってしまうため）
-  if (!scored.length)
+  if (!scores.length)
     return [
       ...header,
       "採点できた実行がありません。",

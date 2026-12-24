@@ -3,52 +3,41 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { meetingTypeSchema } from "@/schemas/minutes";
+import { z } from "zod";
 import { loadCodeNode } from "@/dify/code-node";
 import { toYaml } from "@/dify/nodes";
 import { buildProbe } from "@/dify/probe";
 import { buildWorkflow } from "@/dify/workflow";
+import { type DslNode, dslSchema } from "@/schemas/dify-dsl";
+import { meetingTypeSchema } from "@/schemas/minutes";
 
-type Data = Record<string, unknown> & { type: string; title: string };
-type Node = { id: string; data: Data };
-type Edge = { source: string; sourceHandle: string; target: string };
-type Dsl = ReturnType<typeof buildWorkflow>;
+type JsonSchemaNode = { properties?: Record<string, JsonSchemaNode> };
 
 /** JSONスキーマのプロパティ名を、入れ子も含めて「a.b」の形で並べる */
-function schemaPaths(schema: Record<string, unknown>, prefix = ""): string[] {
-  const props = (schema.properties ?? {}) as Record<
-    string,
-    Record<string, unknown>
-  >;
-  return Object.entries(props).flatMap(([name, sub]) => [
+function schemaPaths(schema: JsonSchemaNode, prefix = ""): string[] {
+  return Object.entries(schema.properties ?? {}).flatMap(([name, sub]) => [
     `${prefix}${name}`,
     ...schemaPaths(sub, `${prefix}${name}.`),
   ]);
 }
 
 /** ノードが出す変数の名前 */
-function outputsOf(node: Node): string[] {
-  const d = node.data;
-  switch (d.type) {
+function outputsOf({ data }: DslNode): string[] {
+  switch (data.type) {
     case "start":
-      return (d.variables as { variable: string }[]).map((v) => v.variable);
+      return data.variables.map((v) => v.variable);
     case "llm": {
-      const structured = d.structured_output as
-        { schema: Record<string, unknown> } | undefined;
+      if (!data.structured_output) return ["text"];
       return [
         "text",
-        ...(structured
-          ? [
-              "structured_output",
-              ...schemaPaths(structured.schema).map(
-                (p) => `structured_output.${p}`,
-              ),
-            ]
-          : []),
+        "structured_output",
+        ...schemaPaths(data.structured_output.schema).map(
+          (p) => `structured_output.${p}`,
+        ),
       ];
     }
     case "code":
-      return Object.keys(d.outputs as object);
+      return Object.keys(data.outputs);
     case "http-request":
       return ["body", "status_code", "headers", "files"];
     case "document-extractor":
@@ -61,29 +50,39 @@ function outputsOf(node: Node): string[] {
 }
 
 /** ノードが参照している変数（[ノードID, 変数名, ...]） */
-function referencesOf(node: Node): string[][] {
-  const refs: string[][] = [];
-  for (const m of JSON.stringify(node.data).matchAll(/\{\{#([^#]+)#\}\}/g))
-    refs.push(m[1]!.split("."));
-  const d = node.data;
-  const add = (s: unknown) => refs.push(s as string[]);
-  if (d.type === "code")
-    (d.variables as { value_selector: string[] }[]).forEach((v) =>
-      add(v.value_selector),
-    );
-  if (d.type === "end")
-    (d.outputs as { value_selector: string[] }[]).forEach((v) =>
-      add(v.value_selector),
-    );
-  if (d.type === "variable-aggregator")
-    (d.variables as string[][]).forEach(add);
-  if (d.type === "document-extractor") add(d.variable_selector);
-  if (d.type === "if-else")
-    for (const c of d.cases as {
-      conditions: { variable_selector: string[] }[];
-    }[])
-      c.conditions.forEach((x) => add(x.variable_selector));
-  return refs;
+function referencesOf({ data }: DslNode): string[][] {
+  const refs = [...JSON.stringify(data).matchAll(/\{\{#([^#]+)#\}\}/g)].map(
+    (m) => m[1].split("."),
+  );
+  switch (data.type) {
+    case "code":
+    case "end":
+      return [
+        ...refs,
+        ...(data.type === "code" ? data.variables : data.outputs).map(
+          (v) => v.value_selector,
+        ),
+      ];
+    case "variable-aggregator":
+      return [...refs, ...data.variables];
+    case "document-extractor":
+      return [...refs, data.variable_selector];
+    case "if-else":
+      return [
+        ...refs,
+        ...data.cases.flatMap((c) =>
+          c.conditions.map((x) => x.variable_selector),
+        ),
+      ];
+    default:
+      return refs;
+  }
+}
+
+/** IF/ELSEのノードから出せる線の名前 */
+function handlesOf({ data }: DslNode): string[] {
+  if (data.type !== "if-else") return ["source"];
+  return [...data.cases.map((c) => c.case_id), "false"];
 }
 
 const FILE_ATTRIBUTES = [
@@ -97,22 +96,25 @@ const FILE_ATTRIBUTES = [
   "related_id",
 ];
 
-function checkDsl(name: string, dsl: Dsl, fileName: string) {
-  const nodes = dsl.workflow.graph.nodes as unknown as Node[];
-  const edges = dsl.workflow.graph.edges as unknown as Edge[];
+function checkDsl(name: string, built: object, fileName: string) {
+  const dsl = dslSchema.parse(built);
+  const { nodes, edges } = dsl.workflow.graph;
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  const nodeOf = (id: string) => {
+    const node = byId.get(id);
+    assert.ok(node, `ノードがない：${id}`);
+    return node;
+  };
   const parents = (id: string) =>
     edges.filter((e) => e.target === id).map((e) => e.source);
   /** idより前に実行されうるノード（線を逆にたどって着くノード） */
   const ancestors = (id: string) => {
     const seen = new Set<string>();
     const stack = parents(id);
-    while (stack.length) {
-      const p = stack.pop()!;
-      if (!seen.has(p)) {
-        seen.add(p);
-        stack.push(...parents(p));
-      }
+    for (let p = stack.pop(); p !== undefined; p = stack.pop()) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      stack.push(...parents(p));
     }
     return seen;
   };
@@ -125,7 +127,7 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
       );
       assert.equal(
         file.slice(file.indexOf("\napp:") + 1),
-        toYaml(dsl, []).replace(/^\n/, ""),
+        toYaml(built, []).replace(/^\n/, ""),
       );
     });
 
@@ -144,25 +146,13 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
 
     it("IF/ELSEの線は、条件の名前かfalseから出る", () => {
       for (const e of edges) {
-        const d = byId.get(e.source)!.data;
-        const handles =
-          d.type === "if-else"
-            ? [
-                ...(d.cases as { case_id: string }[]).map((c) => c.case_id),
-                "false",
-              ]
-            : ["source"];
         assert.ok(
-          handles.includes(e.sourceHandle),
+          handlesOf(nodeOf(e.source)).includes(e.sourceHandle),
           `${e.source}から${e.sourceHandle}の線は出せない`,
         );
       }
       for (const n of nodes.filter((x) => x.data.type === "if-else")) {
-        const cases = [
-          ...(n.data.cases as { case_id: string }[]).map((c) => c.case_id),
-          "false",
-        ];
-        for (const c of cases)
+        for (const c of handlesOf(n))
           assert.ok(
             edges.some((e) => e.source === n.id && e.sourceHandle === c),
             `${n.id}の${c}の線がない`,
@@ -192,18 +182,17 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
           const [nodeId, ...path] = ref;
           if (nodeId === "sys" || nodeId === "env") continue;
           assert.ok(
-            before.has(nodeId!),
+            before.has(nodeId),
             `${n.id}が、先に実行されないノードを参照している：${ref.join(".")}`,
           );
-          const source = byId.get(nodeId!)!;
-          const outputs = outputsOf(source);
+          const source = nodeOf(nodeId);
           // ファイルの変数は、3つ目に属性名を付けて使える（例：start.meeting_file.type）
           const isFileAttr =
             source.data.type === "start" &&
             path.length === 2 &&
-            FILE_ATTRIBUTES.includes(path[1]!);
+            FILE_ATTRIBUTES.includes(path[1]);
           assert.ok(
-            outputs.includes(path.join(".")) || isFileAttr,
+            outputsOf(source).includes(path.join(".")) || isFileAttr,
             `${n.id}が、ない変数を参照している：${ref.join(".")}`,
           );
         }
@@ -211,11 +200,9 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
     });
 
     it("終了ノードが複数あっても、出力の名前が重ならない（Difyのチェックリストの決まり）", () => {
-      const names = nodes
-        .filter((x) => x.data.type === "end")
-        .flatMap((x) =>
-          (x.data.outputs as { variable: string }[]).map((o) => o.variable),
-        );
+      const names = nodes.flatMap(({ data }) =>
+        data.type === "end" ? data.outputs.map((o) => o.variable) : [],
+      );
       assert.deepEqual(
         names.filter((n, i) => names.indexOf(n) !== i),
         [],
@@ -223,18 +210,17 @@ function checkDsl(name: string, dsl: Dsl, fileName: string) {
     });
 
     it("コードノードの入力と出力の名前が重ならない", () => {
-      for (const n of nodes.filter((x) => x.data.type === "code")) {
-        const inputs = (n.data.variables as { variable: string }[]).map(
-          (v) => v.variable,
-        );
-        for (const out of Object.keys(n.data.outputs as object))
-          assert.ok(!inputs.includes(out), `${n.id}：${out}`);
+      for (const { id, data } of nodes) {
+        if (data.type !== "code") continue;
+        const inputs = data.variables.map((v) => v.variable);
+        for (const out of Object.keys(data.outputs))
+          assert.ok(!inputs.includes(out), `${id}：${out}`);
       }
     });
 
     it("シークレットや環境変数の値が入っていない", () => {
       assert.deepEqual(dsl.workflow.environment_variables, []);
-      const text = JSON.stringify(dsl);
+      const text = JSON.stringify(built);
       assert.doesNotMatch(
         text,
         /app-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_-]{20,}/,
@@ -247,28 +233,33 @@ checkDsl("本番のワークフロー", buildWorkflow(), "meeting-minutes.yml");
 checkDsl("動作確認用のワークフロー", buildProbe(), "probe.yml");
 
 describe("本番のワークフローの中身", () => {
-  const dsl = buildWorkflow();
-  const nodes = dsl.workflow.graph.nodes as unknown as Node[];
-  const node = (id: string) => nodes.find((n) => n.id === id)!.data;
+  const { nodes } = dslSchema.parse(buildWorkflow()).workflow.graph;
+  const llmNodes = nodes.flatMap(({ id, data }) =>
+    data.type === "llm" ? [{ id, data }] : [],
+  );
+  const llmNode = (id: string) => {
+    const node = llmNodes.find((n) => n.id === id);
+    assert.ok(node, `LLMのノードがない：${id}`);
+    return node.data;
+  };
 
   it("会議の種類の判定は、src/schemas/minutes.tsの5つから選ぶ", () => {
-    const schema = (
-      node("classify").structured_output as {
-        schema: { properties: { meeting_type: { enum: string[] } } };
-      }
-    ).schema;
-    assert.deepEqual(schema.properties.meeting_type.enum, [
-      ...meetingTypeSchema.options,
-    ]);
+    const schema = z
+      .object({ enum: z.array(z.string()) })
+      .parse(
+        llmNode("classify").structured_output?.schema.properties.meeting_type,
+      );
+    assert.deepEqual(schema.enum, [...meetingTypeSchema.options]);
   });
 
   it("判定に失敗したときの答え（その他）は、テンプレートを選ぶノードが受け付ける", () => {
-    const fallback = (
-      node("classify").default_value as { key: string; value: string }[]
-    ).find((v) => v.key === "structured_output")!;
-    const { meeting_type } = JSON.parse(fallback.value) as {
-      meeting_type: string;
-    };
+    const fallback = llmNode("classify").default_value?.find(
+      (v) => v.key === "structured_output",
+    );
+    assert.ok(fallback, "判定に失敗したときの答えがない");
+    const { meeting_type } = z
+      .object({ meeting_type: z.string() })
+      .parse(JSON.parse(fallback.value));
     assert.equal(
       loadCodeNode("pick_template.js")({ classified_type: meeting_type })
         .meeting_type,
@@ -277,31 +268,26 @@ describe("本番のワークフローの中身", () => {
   });
 
   it("LLMはどれも再試行し、書き起こし・議事録・ToDoは3.5 Flash-Lite、判定は3.1 Flash-Lite", () => {
-    const models = Object.fromEntries(
-      nodes
-        .filter((n) => n.data.type === "llm")
-        .map((n) => [n.id, (n.data.model as { name: string }).name]),
+    assert.deepEqual(
+      Object.fromEntries(llmNodes.map((n) => [n.id, n.data.model.name])),
+      {
+        transcribe: "gemini-3.5-flash-lite",
+        speaker_names: "gemini-3.5-flash-lite",
+        classify: "gemini-3.1-flash-lite",
+        minutes: "gemini-3.5-flash-lite",
+        todos: "gemini-3.5-flash-lite",
+      },
     );
-    assert.deepEqual(models, {
-      transcribe: "gemini-3.5-flash-lite",
-      speaker_names: "gemini-3.5-flash-lite",
-      classify: "gemini-3.1-flash-lite",
-      minutes: "gemini-3.5-flash-lite",
-      todos: "gemini-3.5-flash-lite",
-    });
-    for (const n of nodes.filter((x) => x.data.type === "llm")) {
-      assert.equal(
-        (n.data.retry_config as { retry_enabled: boolean }).retry_enabled,
-        true,
-        n.id,
-      );
+    for (const n of llmNodes) {
+      assert.equal(n.data.retry_config.retry_enabled, true, n.id);
     }
   });
 
   it("文字起こしのLLMには、音声のファイルそのものを渡す", () => {
-    const user = (
-      node("transcribe").prompt_template as { role: string; text: string }[]
-    ).find((p) => p.role === "user")!;
+    const user = llmNode("transcribe").prompt_template.find(
+      (p) => p.role === "user",
+    );
+    assert.ok(user, "userのメッセージがない");
     assert.match(user.text, /\{\{#start\.meeting_file#\}\}/);
   });
 });

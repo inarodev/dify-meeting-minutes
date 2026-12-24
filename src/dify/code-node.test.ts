@@ -1,6 +1,7 @@
 // コードノードのテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { z } from "zod";
 import { meetingTypeSchema } from "@/schemas/minutes";
 import { loadCodeNode } from "@/dify/code-node";
 
@@ -176,12 +177,12 @@ describe("本文を整える", () => {
     const lines = String(out.calendar).split("\n");
     assert.equal(lines[0], "基準日（今日）：2026-12-16（水）");
     assert.equal(lines[1], "明日：2026-12-17（木）");
-    assert.match(lines[2]!, /^今週：2026-12-14（月） .* 2026-12-20（日）$/);
+    assert.match(lines[2], /^今週：2026-12-14（月） .* 2026-12-20（日）$/);
     assert.match(
-      lines[3]!,
+      lines[3],
       /^来週：2026-12-21（月） 2026-12-22（火） 2026-12-23（水） 2026-12-24（木） 2026-12-25（金）/,
     );
-    assert.match(lines[4]!, /^再来週：2026-12-28（月）/);
+    assert.match(lines[4], /^再来週：2026-12-28（月）/);
     assert.equal(lines[5], "今月末：2026-12-31（木）");
     assert.equal(lines[6], "来月末：2027-01-31（日）");
   });
@@ -305,10 +306,10 @@ describe("議事録をまとめる", () => {
       reference_date: "2026-12-14",
       members: MEMBERS,
     });
-    const got = (out.todos as { assignee: string; due: string }[]).map((t) => [
-      t.assignee,
-      t.due,
-    ]);
+    const got = z
+      .array(z.object({ assignee: z.string(), due: z.string() }))
+      .parse(out.todos)
+      .map((t) => [t.assignee, t.due]);
     assert.deepEqual(got, [
       ["石川 健太", "2026-12-18"],
       ["上田 直子", "未定"],

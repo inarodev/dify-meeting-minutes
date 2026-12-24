@@ -1,11 +1,16 @@
 // 評価の採点のテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { MinutesResult } from "@/schemas/minutes";
-import type { Scenario } from "@/scripts/testdata/scenario";
-import { cleanPairs, ratio, score, summarize } from "@/scripts/eval/score";
+import {
+  cleanPairs,
+  ratio,
+  type ScoredResult,
+  type ScoredScenario,
+  score,
+  summarize,
+} from "@/scripts/eval/score";
 
-const scenario = {
+const scenario: ScoredScenario = {
   meeting_type: "社内定例",
   expected: {
     decisions: ["A案で進める", "パッチで対応する"],
@@ -17,7 +22,7 @@ const scenario = {
     not_decisions: ["B案で進める"],
     unresolved: [],
   },
-} as unknown as Scenario;
+};
 
 const todo = (task: string, assignee: string, due: string) => ({
   task,
@@ -28,7 +33,7 @@ const todo = (task: string, assignee: string, due: string) => ({
   owner_side: "自社" as const,
 });
 
-const result = {
+const result: ScoredResult = {
   meeting_type: "社内定例",
   decisions: ["A案をベースにする", "B案で進める"],
   todos: [
@@ -36,7 +41,7 @@ const result = {
     todo("デザインカンプを提出", "上田 直子", "未定"),
     todo("議事録を送る", "青木 美咲", "未定"),
   ],
-} as unknown as MinutesResult;
+};
 
 describe("採点", () => {
   it("対応づいたToDoの担当者（空白の違いは無視）と期限を比べる", () => {
@@ -64,7 +69,7 @@ describe("採点", () => {
       declined: 0,
     });
     assert.deepEqual(s.extraTodos, [3]);
-    assert.equal(s.todoChecks[1]!.actual, undefined);
+    assert.equal(s.todoChecks[1].actual, undefined);
   });
 
   it("撤回された案を「見送る」と書いた決定事項は、余計な決定事項に数えない", () => {
@@ -85,17 +90,17 @@ describe("採点", () => {
   });
 
   it("先方の人は、苗字（呼び方）が合っていれば担当者を正解にする", () => {
-    const guestScenario = {
+    const guestScenario: ScoredScenario = {
       ...scenario,
       expected: {
         ...scenario.expected,
         todos: [{ task: "素材を送る", assignee: "佐々木 由美", due: "未定" }],
       },
-    } as unknown as Scenario;
-    const out = {
+    };
+    const out: ScoredResult = {
       ...result,
       todos: [todo("素材を送る", "佐々木", "未定")],
-    } as unknown as MinutesResult;
+    };
     const matching = {
       todo_pairs: [{ expected: 1, actual: 1 }],
       decision_pairs: [],
@@ -131,15 +136,15 @@ describe("採点", () => {
 
   it("正解も出力も0件なら満点（決定事項がないパターン）", () => {
     assert.equal(ratio(0, 0), 1);
-    const empty = {
+    const empty: ScoredScenario = {
       meeting_type: "ブレスト",
       expected: { decisions: [], todos: [], not_decisions: [], unresolved: [] },
-    } as unknown as Scenario;
-    const out = {
+    };
+    const out: ScoredResult = {
       meeting_type: "ブレスト",
       decisions: [],
       todos: [],
-    } as unknown as MinutesResult;
+    };
     const sum = summarize([
       score(empty, out, { todo_pairs: [], decision_pairs: [], leaked: [] }),
     ]);

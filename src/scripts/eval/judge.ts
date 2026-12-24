@@ -3,7 +3,7 @@
 import type { MinutesResult } from "@/schemas/minutes";
 import { generateJson } from "@/scripts/lib/gemini";
 import type { Scenario } from "@/scripts/testdata/scenario";
-import type { Matching } from "@/scripts/eval/score";
+import { type Matching, matchingSchema } from "@/scripts/eval/score";
 
 // 判定に使うモデル。無料枠の回数が多いもの（1日500回）にする
 export const JUDGE_MODEL =
@@ -23,7 +23,7 @@ const SYSTEM = `あなたは、議事録を作るAIの出力を採点する担�
 - declined：出力の決定事項（B番号）のうち、決定事項に入れてはいけないもの（N番号）の案を「見送る」「やめる」と書いているものの番号
 - 対応するものがなければ空の配列にする`;
 
-const pairsSchema = {
+const PAIRS_SCHEMA = {
   type: "array",
   items: {
     type: "object",
@@ -36,8 +36,8 @@ const pairsSchema = {
 const SCHEMA = {
   type: "object",
   properties: {
-    todo_pairs: pairsSchema,
-    decision_pairs: pairsSchema,
+    todo_pairs: PAIRS_SCHEMA,
+    decision_pairs: PAIRS_SCHEMA,
     leaked: { type: "array", items: { type: "integer" } },
     declined: { type: "array", items: { type: "integer" } },
   },
@@ -80,11 +80,12 @@ export async function judge(
     "番号は数字だけで返してください（E2とA1の組なら、expected: 2、actual: 1）。",
   ].join("\n");
   // 考える深さはMedium（Lowでは、言い回しの違う同じ作業を対応づけられないことがあった）
-  return generateJson<Matching>({
+  return generateJson({
     model: JUDGE_MODEL,
     system: SYSTEM,
     user,
     schema: SCHEMA,
+    output: matchingSchema,
     thinkingLevel: "medium",
   });
 }

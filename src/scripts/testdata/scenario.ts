@@ -46,19 +46,27 @@ export const scenarioSchema = z.object({
 
 export type Scenario = z.infer<typeof scenarioSchema>;
 
-type Person = {
-  name: string;
-  call: string;
-  role: string;
-  voice: string;
-  company?: string;
-};
-export type People = { company: string; members: Person[]; guests: Person[] };
+const personSchema = z.object({
+  name: z.string(),
+  call: z.string(),
+  role: z.string(),
+  voice: z.string(),
+  company: z.string().optional(),
+});
+
+const peopleSchema = z.object({
+  company: z.string(),
+  members: z.array(personSchema),
+  guests: z.array(personSchema),
+});
+
+type Person = z.infer<typeof personSchema>;
+export type People = z.infer<typeof peopleSchema>;
 
 export function loadPeople(): People {
-  return JSON.parse(
-    readFileSync(join(ROOT, "src/data/members.json"), "utf8"),
-  ) as People;
+  return peopleSchema.parse(
+    JSON.parse(readFileSync(join(ROOT, "src/data/members.json"), "utf8")),
+  );
 }
 
 /** 呼ばれ方 → 人 */
