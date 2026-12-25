@@ -10,9 +10,9 @@
 | --- | --- |
 | ![会議の音声を選び、日付と用語のメモを入れた画面](docs/images/02-file-selected.png) | ![文字起こし・会議の種類の判定などの段階ごとに進み具合を出す画面](docs/images/03-progress.png) |
 | **確認・修正** | **登録** |
-| ![担当者が未定のToDoに朱の印が付き、右に保存する議事録のプレビューを出す画面](docs/images/04-review-undecided.png) | ![Googleドキュメントとスプレッドシートへのリンクを出す完了の画面](docs/images/06-done.png) |
+| ![担当者が未定のToDoに札が付き、右の欄に未定の件数と登録のボタンを出す画面](docs/images/04-review-undecided.png) | ![Googleドキュメントとスプレッドシートへのリンクを出す完了の画面](docs/images/06-done.png) |
 
-画面の会議は、架空のお客さんとの打ち合わせを音声合成で読み上げたものです（6分）。音声を入れてから議事録ができるまで、20〜30秒ほどです。確認・修正の画面だけは、担当者が決まらなかった社内定例（文字起こしのテキスト）で撮っています。担当者が未定のToDoに朱の印が付き、選ぶと消えます。
+画面の会議は、架空のお客さんとの打ち合わせを音声合成で読み上げたものです（6分）。音声を入れてから議事録ができるまで、20〜30秒ほどです。確認・修正の画面だけは、担当者が決まらなかった社内定例（文字起こしのテキスト）で撮っています。担当者が未定のToDoには「担当者未定」の札が付き、選ぶと消えます。
 
 ## できること
 
@@ -43,7 +43,7 @@ flowchart LR
 | --- | --- |
 | ワークフロー | Dify（ワークフロー） |
 | LLM | Gemini 3.5 Flash-Lite（文字起こし・話者名・議事録・ToDo）、Gemini 3.1 Flash-Lite（会議の種類の判定）。どちらも無料枠 |
-| 画面 | Next.js（App Router、TypeScript）、Tailwind CSS |
+| 画面 | Next.js（App Router、TypeScript）、Tailwind CSS、shadcn/ui（Base UI） |
 | 保存先 | GAS（ウェブアプリ）、Googleドキュメント、スプレッドシート、カレンダー、Gmail |
 | テストデータ | Gemini（台本と正解データの生成）、macOSの`say`とffmpeg（音声） |
 
@@ -90,7 +90,7 @@ LLMの答えは毎回少し変わるので、数ポイントの差は揺れの�
 | `dify/probe.yml` | 各ファイル形式がDifyで読めるかを確かめた、動作確認用のワークフロー |
 | `src/dify/` | ノードとつなぎ方の定義（ここからDSLを組み立てる）と、コードノード・DSLのテスト |
 | `src/app/` | ルーティング（画面のページ、Route Handler、404・エラーのページ） |
-| `src/components/` | 画面の部品（`minutes/`は議事録を作る画面、`history/`はこれまでの議事録、`layout/`はページの枠、`ui/`はボタンや入力欄） |
+| `src/components/` | 画面の部品（`minutes/`は議事録を作る画面、`history/`はこれまでの議事録、`layout/`はページの枠、`ui/`はボタンや入力欄。shadcn/uiの部品もここ） |
 | `src/actions/` | Server Actions（GASへの登録） |
 | `src/queries/` | データの取得（スプレッドシートの会議一覧とメンバー表） |
 | `src/schemas/` | Zodのスキーマと、そこから作る型（Difyの結果、画面から送る内容、GASの応答など） |
@@ -104,6 +104,7 @@ LLMの答えは毎回少し変わるので、数ポイントの差は揺れの�
 | `src/tests/e2e/` | E2Eとアクセシビリティのテスト |
 | `AGENTS.md`・`docs/`（`typescript.md`など） | AIでコードを書くときのルール |
 | `docs/specification.md` | 仕様書 |
+| `docs/design.md` | 見た目の決まり（ほかの2つのDifyのデモと共通） |
 | `docs/dify-setup.md` | Difyの設定手順 |
 | `docs/gas-setup.md` | GASの設定手順 |
 
@@ -144,6 +145,7 @@ npm run dev                  # http://localhost:3000
 | 精度の評価 | `npm run eval` | Dify、Gemini | 上の「評価」 |
 
 - E2Eでは、Difyへの実行（`/api/minutes`）を決まった結果に差し替えます。無料枠の回数を使わず、毎回同じ結果で確かめるためです。「登録する」は押しません（本物のスプレッドシートに書き込むため）。
+- 3000番のポートをほかのアプリが使っているときは、`PORT=3200 npm run test:e2e`のように変えられます。
 - E2Eを初めて動かすときは、`npx playwright install chromium`でブラウザを入れます。
 - GitHubにpushすると、GitHub Actions（`.github/workflows/ci.yml`）で静的解析とユニットのテストが動きます。
 

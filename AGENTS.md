@@ -50,16 +50,15 @@
 ## このプロジェクトだけの決まり
 
 - Difyを試すためのデモなので、厳密さより動くことを優先する。ルールとの細かい違いは、動きに困らなければ直さない
-- UIライブラリ：なし
-- 入力欄の枠の色（`--color-input`）は、白地とのコントラストが3:1に届かないが、今のままにする
+- UIライブラリ：shadcn/ui（Base UI版）。入れ方・寸法・色は`docs/design.md`に従う。`docs/design.md`の一覧のほかに、`checkbox`・`table`・`collapsible`・`spinner`も使う。`src/components/ui/`のshadcn/uiの部品は公式の書き方のまま残し、`docs/`の書き方のルールに合わせて書き換えない
 - 履歴が0件のときの文は「まだ登録された議事録はありません」にする（「該当する〇〇はありません」にしない）
-- デザインのデータはない。今の見た目を正とし、変えるときは報告する。セクションに英語の見出しは付けない（404とエラーのページには付ける）
+- デザインのデータはない。`docs/design.md`と今の見た目を正とし、変えるときは報告する。セクションに英語の見出しは付けない（404とエラーのページには付ける）
 - デプロイせず、ローカルで動かす。公開するURLがないので、`metadataBase`・`alternates.canonical`・`openGraph`・`twitter`・JSON-LD・`sitemap.ts`・`robots.ts`は置かず、全ページをnoindexにする。フッターに載せる内容がないので、`<footer>`も置かない
-- 議事録を作る画面は、1ページの中で「ファイルを選ぶ → AIが作る → 確認・修正 → 登録」と進む。ページの幅と左右の余白は`src/app/layout.tsx`の`<main>`の`Container`が持ち、画面の中の見出し（`h2`）のあるまとまりは`Section`（`Container`を持たない）にする
+- 議事録を作る画面は、1ページの中で「ファイルを選ぶ → AIが作る → 確認・修正 → 登録」と進む。ページの幅と左右の余白は、ページの`Container`が持ち（この画面は段階で幅が変わるので、`MinutesApp`が持つ）、画面の中の見出し（`h2`）のあるまとまりは`Section`（`Container`を持たない）にする
 - 登録の完了は、別のページにせず同じ画面の中で出す。そのため`registerMinutesAction`は、成功したときに結果（ドキュメントのURLと件数）も返す（`src/types/action-state.ts`の`RegisterActionState`）
 - 確認・修正の画面で直した議事録は、項目が多く入れ子なので、JSONにしてhiddenの入力欄で送る
 - 議事録の作成（`src/app/api/minutes/route.ts`）は、Difyの進み具合を流しながら返すので、Server ActionsではなくRoute Handlerにする
-- 議事録を作る画面は、手順の状態を画面全体で持つので、`"use client"`は`MinutesApp`にだけ付け、その下の部品には付けない
+- 議事録を作る画面は、手順の状態を画面全体で持つので、`"use client"`は`MinutesApp`にだけ付け、その下の部品には付けない（`ui/`のshadcn/uiの部品に、はじめから付いているものは残す）
 - GASから読むデータ（会議一覧とメンバー表）は、失敗を覚えさせないよう、`"use cache"`をGASを呼ぶ中の関数（`fetchXxx`）に付け、外の関数（`getXxx`）で失敗を受け止めて、画面に出す文にする
 - 議事録のMarkdownの組み立ては、`dify/code/assemble.js`と`src/lib/minutes.ts`の2か所にある（画面で直したあとに作り直すため）。片方を変えたら、もう片方も同じに直す（同じになることを`src/lib/minutes.test.ts`で確かめている）
 - `dify/`には、Difyに読み込ませるものだけを置く（プロンプト、議事録のテンプレート、コードノードのJavaScript、生成したDSL）。コードノードはDifyがJavaScriptしか動かせないので`.js`のままにする。整形すると中身が変わり、Difyへの読み込み直しが要るので、`dify/`は整形しない
