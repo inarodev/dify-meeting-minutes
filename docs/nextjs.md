@@ -20,7 +20,7 @@ src/
   schemas/        Zodスキーマと、そこから作る型（contact.ts）
   hooks/          フック（use-xxx.ts）
   lib/            外部サービスの設定、共通の関数
-  types/          2か所以上で使う、Zod以外の型
+  types/          2つ以上のファイルで使う、手で書いた型（action-state.ts）
   config/         サイト名とナビ（site.ts）、環境変数
 ```
 

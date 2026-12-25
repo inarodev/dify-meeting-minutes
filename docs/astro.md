@@ -18,6 +18,7 @@ src/
   styles/         global.css
   assets/         最適化する画像
   data/           サイト名などの定数
+  types/          2つ以上のファイルで使う、手で書いた型
 ```
 
 ## コンポーネント
