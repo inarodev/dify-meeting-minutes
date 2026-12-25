@@ -5,13 +5,15 @@ export function PageHeading({
   title,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {children}
+    <div className="flex flex-col gap-1">
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      {children && (
+        <div className="text-sm text-muted-foreground">{children}</div>
+      )}
     </div>
   );
 }

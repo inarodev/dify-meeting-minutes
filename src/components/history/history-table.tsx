@@ -1,4 +1,12 @@
 import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ExternalLink } from "@/components/ui/text-link";
 import type { MeetingRow } from "@/schemas/history";
 
@@ -6,29 +14,33 @@ const COLUMNS = ["日時", "会議名", "種類", "決定事項", "議事録"];
 
 export function HistoryTable({ meetings }: { meetings: MeetingRow[] }) {
   return (
-    <Card className="overflow-x-auto p-0">
-      <table className="w-full border-collapse text-sm">
-        <thead className="bg-background text-left">
-          <tr>
+    <Card className="py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
             {COLUMNS.map((column) => (
-              <th key={column} scope="col" className="px-4 py-3 font-bold">
+              <TableHead key={column} scope="col" className="px-5">
                 {column}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {meetings.map((m) => (
-            <tr key={m.id} className="border-t border-border align-top">
-              <td className="px-4 py-3 whitespace-nowrap tabular-nums">
+            <TableRow key={m.id}>
+              <TableCell className="px-5 py-3 align-top tabular-nums">
                 {m.heldAt}
-              </td>
-              <td className="px-4 py-3 font-bold">{m.title}</td>
-              <td className="px-4 py-3 whitespace-nowrap">{m.meetingType}</td>
-              <td className="px-4 py-3 text-muted-foreground">
+              </TableCell>
+              <TableCell className="min-w-40 px-5 py-3 align-top font-semibold whitespace-normal">
+                {m.title}
+              </TableCell>
+              <TableCell className="px-5 py-3 align-top">
+                {m.meetingType}
+              </TableCell>
+              <TableCell className="min-w-60 px-5 py-3 align-top whitespace-normal text-muted-foreground">
                 {m.decisionsSummary}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
+              </TableCell>
+              <TableCell className="px-5 py-3 align-top">
                 {m.docUrl ? (
                   <ExternalLink href={m.docUrl} srLabel={`${m.title}の議事録`}>
                     開く
@@ -39,11 +51,11 @@ export function HistoryTable({ meetings }: { meetings: MeetingRow[] }) {
                     <span className="sr-only">なし</span>
                   </>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </Card>
   );
 }

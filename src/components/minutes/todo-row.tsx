@@ -1,10 +1,9 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/select-field";
-import { Stamp } from "@/components/minutes/stamp";
 import { TextField } from "@/components/ui/text-field";
 import { DATE_MAX, DATE_MIN } from "@/lib/dates";
-import { isUndecided } from "@/lib/minutes";
-import { cn } from "@/lib/utils";
 import { ownerSideSchema, type Todo, UNDECIDED } from "@/schemas/minutes";
 
 type Props = {
@@ -17,7 +16,7 @@ type Props = {
   onRemove: () => void;
 };
 
-/** ToDoの1行。担当者・期限が未定なら朱の印を付ける */
+/** ToDoの1件。担当者・期限が未定なら札を付ける */
 export function TodoRow({
   todo,
   index,
@@ -27,63 +26,67 @@ export function TodoRow({
   onChange,
   onRemove,
 }: Props) {
-  const n = index + 1;
-  // 読み上げでは、どのToDoの欄かがわかるように番号を足す
-  const prefix = <span className="sr-only">ToDo {n}の</span>;
+  const title = `ToDo ${index + 1}`;
 
   return (
-    <li
-      className={cn(
-        "rounded-md border p-3",
-        isUndecided(todo)
-          ? "border-warning bg-warning-muted/50"
-          : "border-border bg-card",
-      )}
-    >
-      <div className="flex items-start gap-2">
-        <span className="w-6 shrink-0 pt-1.5 text-sm text-muted-foreground tabular-nums">
-          {n}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <li>
+      <Card>
+        <fieldset className="flex min-w-0 flex-col gap-4 px-(--card-spacing)">
+          {/* legendは枠の線に重なるので、見せるほうの見出しは別に置く */}
+          <legend className="sr-only">{title}</legend>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <p aria-hidden="true" className="text-base font-semibold">
+                {title}
+              </p>
+              {todo.assignee === UNDECIDED && (
+                <Badge variant="warning">担当者未定</Badge>
+              )}
+              {todo.due === UNDECIDED && (
+                <Badge variant="warning">期限未定</Badge>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`${title}を削除`}
+              className="text-destructive"
+              onClick={onRemove}
+            >
+              削除
+            </Button>
+          </div>
           <TextField
-            label={`ToDo ${n}の内容`}
-            labelHidden
+            label="内容"
             value={todo.task}
             onChange={(e) => onChange({ ...todo, task: e.target.value })}
             error={errors.task}
           />
-          <div className="flex flex-wrap items-start gap-x-5 gap-y-2 text-sm">
+          <div className="grid gap-4 md:grid-cols-3">
             <SelectField
-              inline
-              label={<>{prefix}担当者</>}
-              options={assignees}
+              label="担当者"
+              options={assignees.map((name) => ({ value: name, label: name }))}
               value={todo.assignee}
               onChange={(e) => onChange({ ...todo, assignee: e.target.value })}
-              after={todo.assignee === UNDECIDED && <Stamp>担当者未定</Stamp>}
             />
             <TextField
-              inline
-              label={<>{prefix}期限</>}
+              label="期限"
               type="date"
               min={DATE_MIN}
               max={DATE_MAX}
-              className="tabular-nums"
               value={todo.due === UNDECIDED ? "" : todo.due}
               onChange={(e) =>
                 onChange({ ...todo, due: e.target.value || UNDECIDED })
               }
               error={errors.due}
-              after={todo.due === UNDECIDED && <Stamp>期限未定</Stamp>}
             />
             {clientMeeting && (
               <SelectField
-                inline
-                label={
-                  <>
-                    <span className="sr-only">ToDo {n}は</span>どちらの作業
-                  </>
-                }
-                options={ownerSideSchema.options}
+                label="どちらの作業"
+                options={ownerSideSchema.options.map((side) => ({
+                  value: side,
+                  label: side,
+                }))}
                 value={todo.owner_side}
                 onChange={(e) => {
                   const ownerSide = ownerSideSchema.safeParse(e.target.value);
@@ -95,21 +98,10 @@ export function TodoRow({
             )}
           </div>
           {todo.due_text && (
-            <p className="text-xs text-muted-foreground">
-              会話では「{todo.due_text}」
-            </p>
+            <p className="text-muted-foreground">会話では「{todo.due_text}」</p>
           )}
-        </div>
-        <Button
-          variant="ghost"
-          size="xs"
-          className="shrink-0"
-          onClick={onRemove}
-          aria-label={`ToDo ${n}を削除`}
-        >
-          削除
-        </Button>
-      </div>
+        </fieldset>
+      </Card>
     </li>
   );
 }

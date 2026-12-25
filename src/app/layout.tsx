@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { BIZ_UDPGothic } from "next/font/google";
-import { Container } from "@/components/layout/container";
+import { IBM_Plex_Sans_JP } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import "@/app/globals.css";
 
-// 業務の書類に合わせて、読みやすさを重視したユニバーサルデザインの書体にする
-const bizUd = BIZ_UDPGothic({
-  weight: ["400", "700"],
+const plex = IBM_Plex_Sans_JP({
+  weight: ["400", "500", "600"],
   // 日本語の字は使う分だけ後から読み込まれる。先に読み込むのは英数字だけ
   subsets: ["latin"],
-  variable: "--font-biz-ud",
+  variable: "--font-plex",
   display: "swap",
 });
 
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ja" className={bizUd.variable}>
+    <html lang="ja" className={plex.variable}>
       <body className="min-h-dvh">
         <a
           href="#main"
@@ -32,8 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           本文へ移動
         </a>
         <SiteHeader />
-        <main id="main">
-          <Container className="py-8">{children}</Container>
+        <main id="main" className="py-8">
+          {children}
         </main>
       </body>
     </html>

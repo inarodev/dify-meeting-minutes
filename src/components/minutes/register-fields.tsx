@@ -1,6 +1,6 @@
 import { RegisterOptionsField } from "@/components/minutes/register-options-field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
 import type { MinutesDraft, RegisterOptions } from "@/schemas/minutes";
 
 type Props = {
@@ -32,22 +32,28 @@ export function RegisterFields({
       <input type="hidden" name="source_file" value={sourceFile} />
       <RegisterOptionsField options={options} onChange={onOptionsChange} />
       {error && (
-        <Notice variant="error" role="alert">
-          {error}
-        </Notice>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
       {!gasReady && (
-        <p className="text-sm text-destructive">
+        <p className="text-destructive">
           GASの設定が済んでいないため、まだ登録できません（docs/gas-setup.md）
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!gasReady || isPending}>
+      <div className="flex flex-col gap-3">
+        {/* 横の欄は幅が狭いので、長い名前は折り返す */}
+        <Button
+          type="submit"
+          size="lg"
+          className="h-auto min-h-10 px-3 py-2 whitespace-normal"
+          disabled={!gasReady || isPending}
+        >
           {isPending
             ? "登録しています…"
             : "Googleドキュメントとタスク表に登録する"}
         </Button>
-        <Button variant="ghost" size="sm" onClick={onDiscard}>
+        <Button variant="ghost" onClick={onDiscard}>
           登録せずに最初に戻る
         </Button>
       </div>

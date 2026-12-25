@@ -2,6 +2,7 @@
 
 // 1画面の流れ：ファイルを選ぶ → AIが作る（進み具合）→ 確認・修正 → 登録
 import { useEffect, useRef, useState } from "react";
+import { Container } from "@/components/layout/container";
 import { DoneStep } from "@/components/minutes/done-step";
 import { ProgressStep } from "@/components/minutes/progress-step";
 import { ReviewStep } from "@/components/minutes/review-step";
@@ -130,9 +131,11 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <StepIndicator current={phase.name} />
+      <Container>
+        <StepIndicator current={phase.name} />
+      </Container>
       {phase.name === "upload" && (
-        <div className="flex flex-col gap-6">
+        <Container className="flex flex-col gap-6">
           <UploadStep
             input={input}
             options={options}
@@ -144,10 +147,10 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
           {memberNote && (
             <p className="text-sm text-muted-foreground">{memberNote}</p>
           )}
-        </div>
+        </Container>
       )}
       {phase.name === "running" && (
-        <div className="mx-auto w-full max-w-xl">
+        <Container className="max-w-202">
           <ProgressStep
             fileName={phase.fileName}
             kind={phase.kind}
@@ -156,25 +159,27 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
             startedAt={phase.startedAt}
             onCancel={() => abortRef.current?.abort()}
           />
-        </div>
+        </Container>
       )}
       {phase.name === "review" && (
-        <ReviewStep
-          draft={phase.draft}
-          members={members}
-          meta={phase.meta}
-          options={options}
-          gasReady={gasReady}
-          onChange={(draft) => setPhase({ ...phase, draft })}
-          onOptionsChange={setOptions}
-          onRegistered={(result) =>
-            setPhase({ name: "done", title: phase.draft.title, result })
-          }
-          onDiscard={() => setPhase({ name: "upload" })}
-        />
+        <Container>
+          <ReviewStep
+            draft={phase.draft}
+            members={members}
+            meta={phase.meta}
+            options={options}
+            gasReady={gasReady}
+            onChange={(draft) => setPhase({ ...phase, draft })}
+            onOptionsChange={setOptions}
+            onRegistered={(result) =>
+              setPhase({ name: "done", title: phase.draft.title, result })
+            }
+            onDiscard={() => setPhase({ name: "upload" })}
+          />
+        </Container>
       )}
       {phase.name === "done" && (
-        <div className="mx-auto w-full max-w-xl">
+        <Container className="max-w-202">
           <DoneStep
             title={phase.title}
             result={phase.result}
@@ -184,7 +189,7 @@ export function MinutesApp({ members, memberNote, gasReady, today }: Props) {
               setPhase({ name: "upload" });
             }}
           />
-        </div>
+        </Container>
       )}
     </div>
   );

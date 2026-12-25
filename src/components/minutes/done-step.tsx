@@ -1,7 +1,12 @@
-import { Button } from "@/components/ui/button";
+import { ArrowUpRightIcon } from "lucide-react";
+import { PageHeading } from "@/components/layout/page-heading";
 import { DescriptionList } from "@/components/minutes/description-list";
-import { Stamp } from "@/components/minutes/stamp";
-import { ExternalLink, TextLink } from "@/components/ui/text-link";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { RowCard } from "@/components/ui/row-card";
+import { ExternalLink } from "@/components/ui/text-link";
+import { cn } from "@/lib/utils";
 import type { RegisterOptions, RegisterResult } from "@/schemas/minutes";
 
 type Props = {
@@ -40,40 +45,50 @@ export function DoneStep({ title, result, options, onNext }: Props) {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-3">
-        <Stamp variant="primary">登録済み</Stamp>
-        <h1 className="text-2xl font-bold">{title}</h1>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col items-start gap-2">
+        <Badge variant="success">登録済み</Badge>
+        <PageHeading title={title} />
       </div>
-      <ul className="flex flex-col gap-3">
-        {links.map(({ href, label, note }) => (
-          <li key={label}>
-            <ExternalLink
-              href={href}
-              className="flex items-center justify-between rounded-lg border border-border bg-card px-5 py-4 text-foreground no-underline hover:border-primary"
+      <div className="flex flex-col gap-4">
+        <RowCard>
+          {links.map(({ href, label, note }) => (
+            <li
+              key={label}
+              className="flex items-center justify-between gap-4 py-4"
             >
-              <span className="flex flex-col">
-                <span className="font-bold">{label}</span>
-                <span className="text-sm text-muted-foreground tabular-nums">
+              <div>
+                <p className="text-base font-semibold">{label}</p>
+                <p className="text-sm text-muted-foreground tabular-nums">
                   {note}
-                </span>
-              </span>
-              <span aria-hidden="true">↗</span>
-            </ExternalLink>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-col gap-2">
+                </p>
+              </div>
+              <ExternalLink
+                href={href}
+                srLabel={label}
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "no-underline",
+                )}
+              >
+                開く
+                <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
+              </ExternalLink>
+            </li>
+          ))}
+        </RowCard>
         <DescriptionList items={actions} className="tabular-nums" />
         <p className="text-sm text-muted-foreground">
           担当者か期限が未定のToDoは、タスク表で決めた時点でカレンダー登録・通知します
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Button onClick={onNext}>次の会議の議事録を作る</Button>
-        <TextLink href="/history" className="px-5 py-3">
+        <Button size="lg" onClick={onNext}>
+          次の会議の議事録を作る
+        </Button>
+        <ButtonLink href="/history" variant="outline" size="lg">
           これまでの議事録を見る
-        </TextLink>
+        </ButtonLink>
       </div>
     </div>
   );

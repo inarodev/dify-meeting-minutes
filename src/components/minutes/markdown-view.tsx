@@ -12,14 +12,16 @@ function Inlines({ parts }: { parts: Inline[] }) {
 function Heading({ level, text }: { level: number; text: string }) {
   // 議事録は「Googleドキュメントに保存する議事録」（h2）の中に出すので、「#」をh3にする
   if (level === 1) {
-    return <h3 className="text-xl/snug font-bold">{text}</h3>;
+    return <h3 className="text-base font-semibold">{text}</h3>;
   }
   if (level === 2) {
     return (
-      <h4 className="border-l-4 border-primary pt-2 pl-3 font-bold">{text}</h4>
+      <h4 className="border-l-4 border-primary pt-2 pl-3 font-semibold">
+        {text}
+      </h4>
     );
   }
-  return <h5 className="pt-1 font-bold text-muted-foreground">{text}</h5>;
+  return <h5 className="pt-1 font-semibold text-muted-foreground">{text}</h5>;
 }
 
 function BlockView({ block }: { block: Block }) {
@@ -39,14 +41,14 @@ function BlockView({ block }: { block: Block }) {
     case "table":
       return (
         <div tabIndex={0} className="overflow-x-auto">
-          <table className="w-full border-collapse bg-card text-sm/6">
+          <table className="w-full border-collapse bg-card text-sm">
             <thead>
               <tr>
                 {block.header.map((h, j) => (
                   <th
                     key={j}
                     scope="col"
-                    className="border border-border bg-background px-2 py-1 text-left font-bold whitespace-nowrap"
+                    className="border border-border bg-background px-2 py-1 text-left font-semibold whitespace-nowrap"
                   >
                     {h}
                   </th>
@@ -62,7 +64,7 @@ function BlockView({ block }: { block: Block }) {
                       className="border border-border px-2 py-1 align-top tabular-nums"
                     >
                       {c === UNDECIDED ? (
-                        <span className="font-bold text-warning-foreground">
+                        <span className="font-semibold text-warning-foreground">
                           {c}
                         </span>
                       ) : (
@@ -80,7 +82,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <pre
           tabIndex={0}
-          className="max-h-80 overflow-auto rounded border border-border bg-background p-3 text-sm/6 whitespace-pre-wrap"
+          className="max-h-80 overflow-auto rounded-sm border border-border bg-background p-3 text-sm whitespace-pre-wrap"
         >
           {block.text}
         </pre>
@@ -96,7 +98,7 @@ function BlockView({ block }: { block: Block }) {
 
 export function MarkdownView({ markdown }: { markdown: string }) {
   return (
-    <div className="flex flex-col gap-4 leading-8">
+    <div className="flex flex-col gap-4">
       {parseMarkdown(markdown).map((block, i) => (
         <BlockView key={i} block={block} />
       ))}

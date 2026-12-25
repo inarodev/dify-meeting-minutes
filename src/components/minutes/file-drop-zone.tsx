@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ButtonLabel } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { formatOf } from "@/lib/file-formats";
 import { ACCEPT } from "@/lib/upload-check";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export function FileDropZone({ file, invalid, describedBy, onChoose }: Props) {
       }}
       className={cn(
         // ファイルの入力欄は隠しているので、キーボードで移ったときは枠にフォーカスの線を出す
-        "rounded-lg border-2 border-dashed p-8 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
+        "rounded-xl border-2 border-dashed p-8 text-center transition-colors has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/70",
         isDragging ? "border-primary bg-accent" : "border-input bg-card",
       )}
     >
@@ -48,31 +48,32 @@ export function FileDropZone({ file, invalid, describedBy, onChoose }: Props) {
         aria-describedby={describedBy}
         onChange={(e) => onChoose(e.target.files?.[0])}
       />
-      {file ? (
-        <div className="flex flex-col items-center gap-2">
-          <p className="text-sm text-muted-foreground">選んだファイル</p>
-          <p className="text-lg font-bold break-all">{file.name}</p>
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {formatOf(file.name)?.label}・{sizeLabel(file.size)}
-          </p>
-          <ButtonLabel
-            htmlFor={inputId}
-            variant="link"
-            size="inline"
-            className="text-sm"
-          >
-            別のファイルを選ぶ
-          </ButtonLabel>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-lg font-bold">ここにファイルをドラッグ</p>
-          <p className="text-sm text-muted-foreground">または</p>
-          <ButtonLabel htmlFor={inputId} variant="secondary" size="sm">
-            ファイルを選ぶ
-          </ButtonLabel>
-        </div>
-      )}
+      <div className="flex flex-col items-center gap-3">
+        {file ? (
+          <div className="flex flex-col gap-1">
+            <p className="text-sm text-muted-foreground">選んだファイル</p>
+            <p className="text-lg font-semibold break-all">{file.name}</p>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {formatOf(file.name)?.label}・{sizeLabel(file.size)}
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="text-lg font-semibold">ここにファイルをドラッグ</p>
+            <p className="text-sm text-muted-foreground">または</p>
+          </>
+        )}
+        {/* 隠した入力欄を開くラベルを、ボタンの見た目にする */}
+        <label
+          htmlFor={inputId}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "cursor-pointer",
+          )}
+        >
+          {file ? "別のファイルを選ぶ" : "ファイルを選ぶ"}
+        </label>
+      </div>
     </div>
   );
 }

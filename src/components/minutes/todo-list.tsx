@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react";
 import { TodoRow } from "@/components/minutes/todo-row";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
@@ -55,12 +56,12 @@ export function TodoList({
         </p>
       )}
       <Button
-        variant="dashed"
-        size="sm"
+        variant="outline"
         className="self-start"
         onClick={() => onChange([...todos, NEW_TODO])}
       >
-        <span aria-hidden="true">＋</span> ToDoを追加
+        <PlusIcon aria-hidden="true" data-icon="inline-start" />
+        ToDoを追加
       </Button>
     </Section>
   );

@@ -1,14 +1,13 @@
 import { type SubmitEvent, useId, useState } from "react";
+import { PageColumns } from "@/components/layout/page-columns";
 import { PageHeading } from "@/components/layout/page-heading";
 import { DescriptionList } from "@/components/minutes/description-list";
 import { FileDropZone } from "@/components/minutes/file-drop-zone";
+import { MeetingInfoFields } from "@/components/minutes/meeting-info-fields";
 import { RegisterOptionsField } from "@/components/minutes/register-options-field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Notice } from "@/components/ui/notice";
-import { TextareaField } from "@/components/ui/textarea-field";
-import { TextField } from "@/components/ui/text-field";
-import { DATE_MAX, DATE_MIN } from "@/lib/dates";
+import { Card, CardContent } from "@/components/ui/card";
 import { extensionsOf, FORMAT_GROUPS } from "@/lib/file-formats";
 import { checkUpload, MAX_BYTES, mb } from "@/lib/upload-check";
 import type { RegisterOptions } from "@/schemas/minutes";
@@ -60,65 +59,50 @@ export function UploadStep({
   }
 
   return (
-    <form
-      className="grid gap-8 md:grid-cols-[1fr_20rem]"
-      onSubmit={handleSubmit}
-    >
-      <div className="flex flex-col gap-6">
-        <PageHeading title="会議のファイルから、議事録とToDoを作ります">
-          <p className="text-muted-foreground">
-            AIが議事録の下書きとToDoを作ります。担当者や期限が決まっていないものは、確認してから登録します。
-          </p>
-        </PageHeading>
-        <FileDropZone
-          file={input.file}
-          invalid={Boolean(problem)}
-          describedBy={message ? `${helpId} ${errorId}` : helpId}
-          onChoose={handleChoose}
-        />
-        {message && (
-          <Notice variant="error" id={errorId} role="alert">
-            {message}
-          </Notice>
-        )}
-        <DescriptionList id={helpId} items={FORMATS_HELP} />
-      </div>
-
-      <Card className="flex flex-col gap-6 md:self-start">
-        <TextField
-          label="会議の日付"
-          type="date"
-          required
-          min={DATE_MIN}
-          max={DATE_MAX}
-          value={input.meetingDate}
-          onChange={(e) =>
-            onInputChange({ ...input, meetingDate: e.target.value })
-          }
-          className="tabular-nums"
-          hint="「来週の金曜まで」などの期限は、この日を基準に日付にします"
-        />
-        <TextareaField
-          label="用語・参加者のメモ"
-          optional
-          rows={3}
-          maxLength={1000}
-          value={input.glossary}
-          onChange={(e) =>
-            onInputChange({ ...input, glossary: e.target.value })
-          }
-          placeholder="例：株式会社サンプル物産の佐々木さん、中村さん"
-          hint="社外の参加者・社名・製品名を書いておくと、AIが名前を聞き違えにくくなります"
-        />
-        <RegisterOptionsField
-          options={options}
-          onChange={onOptionsChange}
-          hint="担当者と期限がそろったToDoだけが対象です。あとでタスク表で決めたものも、その時点で登録・通知します"
-        />
-        <Button type="submit" disabled={!input.file} className="w-full">
-          議事録を作る
-        </Button>
-      </Card>
+    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+      <PageHeading title="会議のファイルから、議事録とToDoを作ります">
+        <p>
+          AIが議事録の下書きとToDoを作ります。担当者や期限が決まっていないものは、確認してから登録します。
+        </p>
+      </PageHeading>
+      <PageColumns
+        aside={
+          <Card>
+            <CardContent className="flex flex-col gap-5">
+              <MeetingInfoFields input={input} onChange={onInputChange} />
+              <RegisterOptionsField
+                options={options}
+                onChange={onOptionsChange}
+                hint="担当者と期限がそろったToDoだけが対象です。あとでタスク表で決めたものも、その時点で登録・通知します"
+              />
+              <Button type="submit" size="lg" disabled={!input.file}>
+                議事録を作る
+              </Button>
+            </CardContent>
+          </Card>
+        }
+      >
+        {/* 仕様書：本物の会議は無料枠のGeminiに流さない */}
+        <Alert variant="info" role="note">
+          <AlertDescription>
+            デモです。架空の会議のファイルだけを使ってください（AIは無料枠のGeminiで、入力が学習に使われることがあります）
+          </AlertDescription>
+        </Alert>
+        <div className="flex flex-col gap-4">
+          <FileDropZone
+            file={input.file}
+            invalid={Boolean(problem)}
+            describedBy={message ? `${helpId} ${errorId}` : helpId}
+            onChoose={handleChoose}
+          />
+          {message && (
+            <Alert variant="destructive" id={errorId}>
+              <AlertDescription>{message}</AlertDescription>
+            </Alert>
+          )}
+          <DescriptionList id={helpId} items={FORMATS_HELP} />
+        </div>
+      </PageColumns>
     </form>
   );
 }

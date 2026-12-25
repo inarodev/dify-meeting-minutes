@@ -1,41 +1,52 @@
 import type { ComponentProps } from "react";
-import { LabeledField } from "@/components/ui/labeled-field";
+import { FormField } from "@/components/ui/form-field";
 import {
   NativeSelect,
+  NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import type { SelectOption, SelectOptionGroup } from "@/types/field";
 
 type Props = Omit<
-  ComponentProps<typeof NativeSelect>,
-  "id" | "className" | "children"
+  ComponentProps<"select">,
+  "id" | "className" | "children" | "size"
 > &
-  Pick<
-    ComponentProps<typeof LabeledField>,
-    "label" | "inline" | "error" | "after"
-  > & {
-    options: readonly string[];
+  Omit<ComponentProps<typeof FormField>, "children"> & {
+    options: SelectOption[];
+    /** optionsの後ろに、見出しを付けて並べる */
+    groups?: SelectOptionGroup[];
   };
 
-/** 選択肢の値と表示が同じセレクトボックス */
+function Options({ options }: { options: SelectOption[] }) {
+  return options.map(({ value, label }) => (
+    <NativeSelectOption key={value} value={value}>
+      {label}
+    </NativeSelectOption>
+  ));
+}
+
 export function SelectField({
   label,
-  options,
-  inline,
+  labelVariant,
+  isOptional,
   error,
-  after,
+  className,
+  options,
+  groups = [],
   ...props
 }: Props) {
   return (
-    <LabeledField {...{ label, inline, error, after }}>
+    <FormField {...{ label, labelVariant, isOptional, error, className }}>
       {(control) => (
-        <NativeSelect {...props} {...control}>
-          {options.map((option) => (
-            <NativeSelectOption key={option} value={option}>
-              {option}
-            </NativeSelectOption>
+        <NativeSelect className="w-full" {...props} {...control}>
+          <Options options={options} />
+          {groups.map((group) => (
+            <NativeSelectOptGroup key={group.label} label={group.label}>
+              <Options options={group.options} />
+            </NativeSelectOptGroup>
           ))}
         </NativeSelect>
       )}
-    </LabeledField>
+    </FormField>
   );
 }

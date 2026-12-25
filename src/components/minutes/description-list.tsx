@@ -18,7 +18,7 @@ export function DescriptionList({ items, id, className }: Props) {
     >
       {items.map(({ term, detail }) => (
         <div key={term} className="contents">
-          <dt className="font-bold text-muted-foreground">{term}</dt>
+          <dt className="font-semibold text-muted-foreground">{term}</dt>
           <dd>{detail}</dd>
         </div>
       ))}

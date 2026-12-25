@@ -13,7 +13,7 @@ export type StepPhase = (typeof STEPS)[number]["phase"];
 
 const NUMBER_STYLES = {
   current: "bg-primary text-primary-foreground",
-  done: "bg-accent text-primary-strong",
+  done: "bg-accent text-accent-foreground",
   todo: "border border-input text-muted-foreground",
 };
 
@@ -33,7 +33,7 @@ export function StepIndicator({ current }: { current: StepPhase }) {
             <span className="flex items-center gap-2">
               <span
                 className={cn(
-                  "flex size-6 items-center justify-center rounded-full text-xs font-bold tabular-nums",
+                  "flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
                   NUMBER_STYLES[state],
                 )}
               >
@@ -41,7 +41,9 @@ export function StepIndicator({ current }: { current: StepPhase }) {
               </span>
               <span
                 className={cn(
-                  state === "current" ? "font-bold" : "text-muted-foreground",
+                  state === "current"
+                    ? "font-semibold"
+                    : "text-muted-foreground",
                 )}
               >
                 {label}

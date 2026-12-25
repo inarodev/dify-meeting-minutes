@@ -1,33 +1,21 @@
 import type { ComponentProps } from "react";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { LabeledField } from "@/components/ui/labeled-field";
-import { cn } from "@/lib/utils";
 
-type Props = Omit<ComponentProps<"input">, "id"> &
-  Omit<ComponentProps<typeof LabeledField>, "children">;
+type Props = Omit<ComponentProps<"input">, "id" | "className"> &
+  Omit<ComponentProps<typeof FormField>, "children">;
 
 export function TextField({
   label,
-  inline,
-  labelHidden,
-  optional,
-  hint,
+  labelVariant,
+  isOptional,
   error,
-  after,
   className,
   ...props
 }: Props) {
   return (
-    <LabeledField
-      {...{ label, inline, labelHidden, optional, hint, error, after }}
-    >
-      {(control) => (
-        <Input
-          {...props}
-          {...control}
-          className={cn(control.className, className)}
-        />
-      )}
-    </LabeledField>
+    <FormField {...{ label, labelVariant, isOptional, error, className }}>
+      {(control) => <Input {...props} {...control} />}
+    </FormField>
   );
 }

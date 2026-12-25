@@ -52,9 +52,7 @@ test.describe("ファイルを選ぶ", () => {
 });
 
 test.describe("作成から確認まで（Difyの結果は差し替え）", () => {
-  test("結果を出し、未定の担当者を直すと印と確認が必要な事項が減る", async ({
-    page,
-  }) => {
+  test("結果を出し、未定の担当者を直すと札と件数が減る", async ({ page }) => {
     await mockMinutesApi(page, SUCCESS);
     await startWithText(page);
 
@@ -68,7 +66,10 @@ test.describe("作成から確認まで（Difyの結果は差し替え）", () =
     await expect(page.getByText("担当者未定", { exact: true })).toHaveCount(3);
 
     // 2件目のToDoの担当者を選ぶ
-    await page.getByLabel("ToDo 2の担当者").selectOption("小野 さくら");
+    await page
+      .getByRole("group", { name: "ToDo 2" })
+      .getByLabel("担当者")
+      .selectOption("小野 さくら");
     await expect(page.getByText("担当者未定", { exact: true })).toHaveCount(2);
     await expect(
       page.getByText("担当者か期限が決まっていないToDoが2件あります"),
