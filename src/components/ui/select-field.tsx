@@ -1,13 +1,20 @@
-import type { ComponentProps, ReactNode } from "react";
-import { Field } from "@/components/ui/field";
+import type { ComponentProps } from "react";
+import { LabeledField } from "@/components/ui/labeled-field";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 
-type Props = Omit<ComponentProps<"select">, "id" | "className" | "children"> & {
-  label: ReactNode;
-  options: readonly string[];
-  inline?: boolean;
-  error?: string;
-  after?: ReactNode;
-};
+type Props = Omit<
+  ComponentProps<typeof NativeSelect>,
+  "id" | "className" | "children"
+> &
+  Pick<
+    ComponentProps<typeof LabeledField>,
+    "label" | "inline" | "error" | "after"
+  > & {
+    options: readonly string[];
+  };
 
 /** 選択肢の値と表示が同じセレクトボックス */
 export function SelectField({
@@ -19,16 +26,16 @@ export function SelectField({
   ...props
 }: Props) {
   return (
-    <Field label={label} inline={inline} error={error} after={after}>
+    <LabeledField {...{ label, inline, error, after }}>
       {(control) => (
-        <select {...props} {...control}>
+        <NativeSelect {...props} {...control}>
           {options.map((option) => (
-            <option key={option} value={option}>
+            <NativeSelectOption key={option} value={option}>
               {option}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       )}
-    </Field>
+    </LabeledField>
   );
 }

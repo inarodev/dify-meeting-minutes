@@ -1,16 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
-import { Field } from "@/components/ui/field";
+import type { ComponentProps } from "react";
+import { Input } from "@/components/ui/input";
+import { LabeledField } from "@/components/ui/labeled-field";
 import { cn } from "@/lib/utils";
 
-type Props = Omit<ComponentProps<"input">, "id"> & {
-  label: ReactNode;
-  inline?: boolean;
-  labelHidden?: boolean;
-  optional?: boolean;
-  hint?: string;
-  error?: string;
-  after?: ReactNode;
-};
+type Props = Omit<ComponentProps<"input">, "id"> &
+  Omit<ComponentProps<typeof LabeledField>, "children">;
 
 export function TextField({
   label,
@@ -24,22 +18,16 @@ export function TextField({
   ...props
 }: Props) {
   return (
-    <Field
-      label={label}
-      inline={inline}
-      labelHidden={labelHidden}
-      optional={optional}
-      hint={hint}
-      error={error}
-      after={after}
+    <LabeledField
+      {...{ label, inline, labelHidden, optional, hint, error, after }}
     >
       {(control) => (
-        <input
+        <Input
           {...props}
           {...control}
           className={cn(control.className, className)}
         />
       )}
-    </Field>
+    </LabeledField>
   );
 }
