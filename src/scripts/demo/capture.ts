@@ -1,5 +1,5 @@
 // 紹介用の素材を作る：画面を実際に操作し、本物のDifyで議事録を作って登録するまでを録画し、スクリーンショットを撮る。
-// 実行：npm run dev を起動しておき、npm run demo:capture
+// 実行：npm run dev を起動しておき、npm run demo:capture（3000番以外で動かしているときは、PORT=3200のように付ける）
 //   別の台本で撮る：npm run demo:capture -- 05-vague-assignee
 //   確認の画面までで止める（登録しない）：npm run demo:capture -- 05-vague-assignee --review-only
 //   音声ではなく文字起こしのファイルで撮る：--file transcript.txt
@@ -49,7 +49,7 @@ const shot = (name: string) =>
   page.screenshot({ path: join(OUT, `${name}.png`) });
 const pause = (ms: number) => page.waitForTimeout(ms);
 
-await page.goto("http://localhost:3000/");
+await page.goto(`http://localhost:${process.env.PORT ?? "3000"}/`);
 await page.getByRole("heading", { level: 1 }).waitFor();
 await pause(1200);
 await shot("01-upload");
@@ -57,8 +57,12 @@ await shot("01-upload");
 await page.getByLabel("ファイルを選ぶ").setInputFiles(FILE);
 await page.getByLabel("会議の日付").fill(MEETING_DATE);
 if (GLOSSARY) await page.getByLabel("用語・参加者のメモ").fill(GLOSSARY);
-await page.getByLabel("Googleカレンダーに期限を登録する").uncheck();
-await page.getByLabel("担当者にメールで通知する").uncheck();
+await page
+  .getByRole("checkbox", { name: "Googleカレンダーに期限を登録する" })
+  .uncheck();
+await page
+  .getByRole("checkbox", { name: "担当者にメールで通知する" })
+  .uncheck();
 await pause(1200);
 await shot("02-file-selected");
 await page.getByRole("button", { name: "議事録を作る" }).click();
@@ -73,7 +77,7 @@ await page
   .waitFor({ timeout: 300_000 });
 await pause(1500);
 await shot("04-review");
-// ToDoの一覧（未定の朱の印）が見える位置までスクロールして撮る
+// ToDoの一覧（未定の札）が見える位置までスクロールして撮る
 await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) =>
   window.scrollTo({
     top: el.getBoundingClientRect().top + window.scrollY - 24,
@@ -82,7 +86,7 @@ await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) =>
 await pause(800);
 await shot("04b-review-todos");
 
-// 未定のものを1つ直す（朱の印が消え、プレビューが変わるところを見せる）。担当者が未定ならメンバーを選び、なければ期限を入れる
+// 未定のものを1つ直す（札が消え、右の欄の件数が変わるところを見せる）。担当者が未定ならメンバーを選び、なければ期限を入れる
 const undecidedAssignee = page
   .locator("select")
   .filter({ has: page.locator("option:checked", { hasText: /^未定$/ }) });
