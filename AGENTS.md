@@ -9,7 +9,7 @@
 - どの案件でも：`docs/typescript.md`、`docs/markup.md`、`docs/tailwind.md`
 - Next.jsの案件：`docs/nextjs.md`、`docs/react.md`
 - Astroの案件：`docs/astro.md`（Reactの部品を使うときは`docs/react.md`も）
-- 資料：`docs/specification.md`（仕様）、`docs/dify-setup.md`（Difyの設定手順）、`docs/gas-setup.md`（GASの設定手順）
+- 資料：`docs/specification.md`（仕様）、`docs/design.md`（見た目の決まり）、`docs/dify-setup.md`（Difyの設定手順）、`docs/gas-setup.md`（GASの設定手順）
 
 資料とルールが食い違うときは、資料を優先する。
 
