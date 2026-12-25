@@ -15,13 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ffmpegPath from "ffmpeg-static";
-import {
-  type Timed,
-  toHtml,
-  toMarkdown,
-  toTxt,
-  toVtt,
-} from "@/scripts/testdata/formats";
+import { toHtml, toMarkdown, toTxt, toVtt } from "@/scripts/testdata/formats";
 import {
   checkScenario,
   loadPeople,
@@ -35,12 +29,12 @@ import {
   concat,
   durationMs,
   gain,
-  type Pcm,
   readWav,
   seededRandom,
   silence,
   writeWav,
 } from "@/scripts/testdata/wav";
+import type { Pcm, Timed } from "@/types/testdata";
 
 const SAMPLE_RATE = 22050;
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";

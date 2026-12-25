@@ -1,14 +1,8 @@
 // 評価の採点のテスト。実行：npm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  cleanPairs,
-  ratio,
-  type ScoredResult,
-  type ScoredScenario,
-  score,
-  summarize,
-} from "@/scripts/eval/score";
+import { cleanPairs, ratio, score, summarize } from "@/scripts/eval/score";
+import type { ScoredResult, ScoredScenario } from "@/types/eval";
 
 const scenario: ScoredScenario = {
   meeting_type: "社内定例",

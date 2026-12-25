@@ -1,20 +1,6 @@
-// テスト用の会議のシナリオ（9パターン）。HANDOFF.mdの「テストデータの自動生成と評価」の表に、会議の種類を割り当てた。
-// 台本と正解データは、これを元にGeminiが作る（scripts/testdata/generate.ts）
-import type { MeetingType } from "@/schemas/minutes";
-
-export type Pattern = {
-  id: string;
-  pattern: string;
-  meeting_type: MeetingType;
-  held_at: string;
-  // 話す人（data/members.jsonの呼ばれ方）。最初の人が進行役
-  speakers: string[];
-  noise?: boolean;
-  // 会議の内容（何について話すか）
-  topic: string;
-  // このパターンで台本に必ず入れること
-  must: string[];
-};
+// テスト用の会議のシナリオ（9パターン）。仕様書（docs/specification.md）の「テストデータの自動生成と評価」の表に、会議の種類を割り当てた。
+// 台本と正解データは、これを元にGeminiが作る（src/scripts/testdata/generate.ts）
+import type { Pattern } from "@/types/testdata";
 
 export const PATTERNS: Pattern[] = [
   {

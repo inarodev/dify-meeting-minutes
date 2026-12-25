@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { DoneStep } from "@/components/minutes/done-step";
 import { ProgressStep } from "@/components/minutes/progress-step";
-import { type ReviewMeta, ReviewStep } from "@/components/minutes/review-step";
+import { ReviewStep } from "@/components/minutes/review-step";
 import { StepIndicator } from "@/components/minutes/step-indicator";
-import { type UploadInput, UploadStep } from "@/components/minutes/upload-step";
+import { UploadStep } from "@/components/minutes/upload-step";
 import { type FileKind, formatOf } from "@/lib/file-formats";
 import { draftOf } from "@/lib/minutes";
 import { requestMinutes } from "@/lib/request-minutes";
@@ -18,6 +18,7 @@ import type {
   RegisterResult,
 } from "@/schemas/minutes";
 import type { StageKey } from "@/schemas/minutes-stream";
+import type { ReviewMeta, UploadInput } from "@/types/minutes";
 
 type Phase =
   | { name: "upload"; error?: string }

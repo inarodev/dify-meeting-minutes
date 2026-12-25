@@ -4,10 +4,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { codeNodeSource, loadCodeNode } from "@/dify/code-node";
+import type { Data } from "@/types/dify-dsl";
 
 const ROOT = join(import.meta.dirname, "../..");
 
-export type Data = Record<string, unknown>;
 export type Selector = string[];
 
 // GeminiはDifyのプラグイン（langgenius/gemini）。Gemini 3系は考える深さ（thinking_level）を選ぶ

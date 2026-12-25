@@ -1,8 +1,7 @@
 // 評価の採点。正解データ（testdata/scenarios）と、Difyのワークフローの出力を比べる。
 // ToDo・決定事項の「どれとどれが同じか」の対応づけはLLM（judge.ts）に任せ、担当者と期限はここで機械的に比べる
 import { z } from "zod";
-import type { MinutesResult } from "@/schemas/minutes";
-import type { Scenario } from "@/scripts/testdata/scenario";
+import type { Score, ScoredResult, ScoredScenario } from "@/types/eval";
 
 /** 対応づけ（番号は1から） */
 const pairsSchema = z.array(
@@ -19,35 +18,6 @@ export const matchingSchema = z.object({
 
 export type Pairs = z.infer<typeof pairsSchema>;
 export type Matching = z.infer<typeof matchingSchema>;
-
-export type TodoCheck = {
-  expected: Scenario["expected"]["todos"][number];
-  actual?: MinutesResult["todos"][number];
-  assigneeOk: boolean;
-  dueOk: boolean;
-};
-
-export type Score = {
-  typeOk: boolean;
-  todos: {
-    expected: number;
-    actual: number;
-    matched: number;
-    assigneeOk: number;
-    dueOk: number;
-  };
-  // actual：出力の決定事項の数（撤回された案を「見送る」と書いたもので、正解に対応しないものは除く）
-  decisions: {
-    expected: number;
-    actual: number;
-    matched: number;
-    leaked: number;
-    declined: number;
-  };
-  todoChecks: TodoCheck[];
-  // 正解にないToDo（出力の番号）
-  extraTodos: number[];
-};
 
 /** 番号が範囲内で、どちらの側も1回しか使わない組だけを残す */
 export function cleanPairs(
@@ -90,13 +60,6 @@ function sameAssignee(
   const call = guests.get(expected);
   return !!call && compact(actual) === compact(call);
 }
-
-// 採点に使う項目だけを受け取る（テストで、必要な項目だけのデータを渡せるようにする）
-export type ScoredScenario = Pick<Scenario, "meeting_type" | "expected">;
-export type ScoredResult = Pick<
-  MinutesResult,
-  "meeting_type" | "decisions" | "todos"
->;
 
 /** guests：先方の人のフルネーム → 呼び方 */
 export function score(

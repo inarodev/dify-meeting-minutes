@@ -3,13 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadCodeNode } from "@/dify/code-node";
 import { PATTERNS } from "@/scripts/testdata/patterns";
-import {
-  splitCues,
-  type Timed,
-  toTxt,
-  toVtt,
-  vttTime,
-} from "@/scripts/testdata/formats";
+import { splitCues, toTxt, toVtt, vttTime } from "@/scripts/testdata/formats";
 import {
   checkScenario,
   loadPeople,
@@ -25,6 +19,7 @@ import {
   silence,
   writeWav,
 } from "@/scripts/testdata/wav";
+import type { Timed } from "@/types/testdata";
 
 const scenario: Scenario = {
   id: "99-test",

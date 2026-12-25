@@ -1,18 +1,9 @@
 // 評価の結果をMarkdownにする（npm run evalとnpm run eval:rescoreで使う）
 import type { MinutesResult } from "@/schemas/minutes";
 import type { RunInfo } from "@/scripts/lib/run-minutes";
-import type { Scenario } from "@/scripts/testdata/scenario";
 import { JUDGE_MODEL } from "@/scripts/eval/judge";
-import { percent, type Score, summarize } from "@/scripts/eval/score";
-
-export type Row = {
-  id: string;
-  format: string;
-  scenario: Scenario;
-  run?: RunInfo;
-  score?: Score;
-  error?: string;
-};
+import { percent, summarize } from "@/scripts/eval/score";
+import type { Row, Score } from "@/types/eval";
 
 export const mark = (ok: boolean) => (ok ? "○" : "×");
 

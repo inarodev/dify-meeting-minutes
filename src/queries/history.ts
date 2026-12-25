@@ -4,12 +4,10 @@ import { gasConfigFromEnv, gasConfigured } from "@/config/env";
 import { listMeetings } from "@/lib/gas";
 import { errorMessage } from "@/lib/utils";
 import type { History } from "@/schemas/history";
+import type { HistoryResult } from "@/types/history";
 
 // 登録したら、この名前でキャッシュを捨てる（src/actions/minutes.ts）
 export const HISTORY_TAG = "history";
-
-export type HistoryResult =
-  { status: "ok"; history: History } | { status: "error"; message: string };
 
 async function fetchHistory(): Promise<History> {
   "use cache";

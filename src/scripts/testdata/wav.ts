@@ -1,5 +1,5 @@
 // WAV（16ビットのPCM、モノラル）の読み書きと、つなぎ合わせ。macOSのsayが書き出す音声をつなぐのに使う
-export type Pcm = { sampleRate: number; samples: Int16Array };
+import type { Pcm } from "@/types/testdata";
 
 /** WAVのファイルを読む。チャンク（fmt・data以外にFLLRなどが入ることがある）を順に探す */
 export function readWav(buf: Buffer): Pcm {

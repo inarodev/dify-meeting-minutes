@@ -7,7 +7,8 @@ import { z } from "zod";
 import { runInfoSchema } from "@/scripts/lib/run-minutes";
 import { loadPeople, loadScenario, ROOT } from "@/scripts/testdata/scenario";
 import { judge } from "@/scripts/eval/judge";
-import { detail, mark, type Row, summaryMarkdown } from "@/scripts/eval/report";
+import { detail, mark, summaryMarkdown } from "@/scripts/eval/report";
+import type { Row } from "@/types/eval";
 import { score } from "@/scripts/eval/score";
 
 const src = process.argv[2];

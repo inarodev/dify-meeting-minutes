@@ -21,13 +21,7 @@ import type {
   RegisterResult,
 } from "@/schemas/minutes";
 import type { RegisterActionState } from "@/types/action-state";
-
-export type ReviewMeta = {
-  fileName: string;
-  seconds: number;
-  meetingTypeReason?: string | null;
-  transcript: string;
-};
+import type { ReviewMeta } from "@/types/minutes";
 
 type Props = {
   draft: MinutesDraft;

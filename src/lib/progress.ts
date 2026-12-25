@@ -1,6 +1,7 @@
 // 進み具合の表示。Difyのノードを、画面に出す段階にまとめる
 import type { FileKind } from "@/lib/file-formats";
 import { type StageKey, stageKeySchema } from "@/schemas/minutes-stream";
+import type { StepState } from "@/types/progress";
 
 export type Stage = { key: StageKey; label: string };
 
@@ -49,8 +50,6 @@ const NODE_STAGE: Record<string, StageKey> = {
 export function stageOfNode(nodeId: string): StageKey | undefined {
   return NODE_STAGE[nodeId];
 }
-
-export type StepState = "done" | "current" | "todo";
 
 /** 手順の何番目かと、いまの番号から、済み・いま・まだのどれかを返す */
 export function stepStateOf(index: number, current: number): StepState {

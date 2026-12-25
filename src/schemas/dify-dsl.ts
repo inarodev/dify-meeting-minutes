@@ -1,8 +1,7 @@
 import { z } from "zod";
+import type { JsonSchemaNode } from "@/types/dify-dsl";
 
 // DifyのDSLのうち、Difyに読み込む前のテスト（src/dify/dsl.test.ts）で確かめる項目だけを読む
-
-type JsonSchemaNode = { properties?: Record<string, JsonSchemaNode> };
 
 const jsonSchemaNodeSchema: z.ZodType<JsonSchemaNode> = z.looseObject({
   get properties() {

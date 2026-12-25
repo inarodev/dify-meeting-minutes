@@ -2,7 +2,7 @@ import { HistoryTable } from "@/components/history/history-table";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Notice } from "@/components/ui/notice";
 import { ExternalLink } from "@/components/ui/text-link";
-import type { HistoryResult } from "@/queries/history";
+import type { HistoryResult } from "@/types/history";
 
 function HistoryContent({ history }: { history: HistoryResult }) {
   if (history.status === "error") return <Notice>{history.message}</Notice>;

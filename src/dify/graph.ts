@@ -1,6 +1,6 @@
 // ノードをつないだグラフと、DSL全体（YAML）を組み立てる
 import { Document, isScalar, visit } from "yaml";
-import type { Data } from "@/dify/nodes";
+import type { Data } from "@/types/dify-dsl";
 
 type NodeSpec = { id: string; col: number; row: number; data: Data };
 type EdgeSpec = { source: string; sourceHandle: string; target: string };

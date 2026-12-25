@@ -12,12 +12,7 @@ import { DATE_MAX, DATE_MIN } from "@/lib/dates";
 import { extensionsOf, FORMAT_GROUPS } from "@/lib/file-formats";
 import { checkUpload, MAX_BYTES, mb } from "@/lib/upload-check";
 import type { RegisterOptions } from "@/schemas/minutes";
-
-export type UploadInput = {
-  file: File | null;
-  meetingDate: string;
-  glossary: string;
-};
+import type { UploadInput } from "@/types/minutes";
 
 type Props = {
   input: UploadInput;

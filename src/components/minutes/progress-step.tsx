@@ -3,7 +3,8 @@ import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { FileKind } from "@/lib/file-formats";
-import { type StepState, stagesFor, stepStateOf } from "@/lib/progress";
+import { stagesFor, stepStateOf } from "@/lib/progress";
+import type { StepState } from "@/types/progress";
 import { cn } from "@/lib/utils";
 import type { StageKey } from "@/schemas/minutes-stream";
 

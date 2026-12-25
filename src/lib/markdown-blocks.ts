@@ -1,14 +1,7 @@
 // 議事録のMarkdownを、画面に表示するためのブロックに分ける。
 // 議事録で使う書き方（見出し・箇条書き・表・段落・コードブロック・太字）だけに対応する。
 // HTMLに変換して差し込むのではなく、Reactの要素として表示するので、本文に何が書かれていても安全
-export type Inline = { text: string; bold: boolean };
-
-export type Block =
-  | { type: "heading"; level: number; text: string }
-  | { type: "list"; items: Inline[][] }
-  | { type: "table"; header: string[]; rows: string[][] }
-  | { type: "code"; text: string }
-  | { type: "paragraph"; inlines: Inline[] };
+import type { Block, Inline } from "@/types/markdown-blocks";
 
 /** **太字**を分ける */
 export function parseInline(text: string): Inline[] {

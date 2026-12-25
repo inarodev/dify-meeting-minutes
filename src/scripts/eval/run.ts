@@ -18,7 +18,8 @@ import {
   scenarioIds,
 } from "@/scripts/testdata/scenario";
 import { judge } from "@/scripts/eval/judge";
-import { detail, mark, type Row, summaryMarkdown } from "@/scripts/eval/report";
+import { detail, mark, summaryMarkdown } from "@/scripts/eval/report";
+import type { Row } from "@/types/eval";
 import { score } from "@/scripts/eval/score";
 
 const FORMATS = [

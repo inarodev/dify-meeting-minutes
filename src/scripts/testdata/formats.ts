@@ -1,15 +1,7 @@
 // 台本から、文字起こしのファイル（txt・md・vtt・docxとpdfの元のHTML）を作る
 import type { People, Scenario } from "@/scripts/testdata/scenario";
 import { peopleByCall } from "@/scripts/testdata/scenario";
-
-/** 音声の中で、1行ずつ話し始めた時刻と話し終えた時刻（ミリ秒） */
-export type Timed = {
-  speaker: string;
-  name: string;
-  text: string;
-  startMs: number;
-  endMs: number;
-};
+import type { Timed } from "@/types/testdata";
 
 const fullName = (people: People, call: string) =>
   peopleByCall(people).get(call)?.name ?? call;

@@ -10,8 +10,7 @@ import { buildProbe } from "@/dify/probe";
 import { buildWorkflow } from "@/dify/workflow";
 import { type DslNode, dslSchema } from "@/schemas/dify-dsl";
 import { meetingTypeSchema } from "@/schemas/minutes";
-
-type JsonSchemaNode = { properties?: Record<string, JsonSchemaNode> };
+import type { JsonSchemaNode } from "@/types/dify-dsl";
 
 /** JSONスキーマのプロパティ名を、入れ子も含めて「a.b」の形で並べる */
 function schemaPaths(schema: JsonSchemaNode, prefix = ""): string[] {

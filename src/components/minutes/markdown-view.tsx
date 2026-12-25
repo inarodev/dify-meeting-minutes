@@ -1,5 +1,6 @@
 // HTMLを差し込まず、Reactの要素として組み立てる（本文に何が書かれていても安全なため）
-import { type Block, type Inline, parseMarkdown } from "@/lib/markdown-blocks";
+import { parseMarkdown } from "@/lib/markdown-blocks";
+import type { Block, Inline } from "@/types/markdown-blocks";
 import { UNDECIDED } from "@/schemas/minutes";
 
 function Inlines({ parts }: { parts: Inline[] }) {

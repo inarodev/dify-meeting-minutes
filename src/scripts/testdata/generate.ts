@@ -8,7 +8,8 @@ import { loadCodeNode } from "@/dify/code-node";
 import { errorMessage } from "@/lib/utils";
 import { UNDECIDED } from "@/schemas/minutes";
 import { generateJson } from "@/scripts/lib/gemini";
-import { PATTERNS, type Pattern } from "@/scripts/testdata/patterns";
+import { PATTERNS } from "@/scripts/testdata/patterns";
+import type { Pattern } from "@/types/testdata";
 import {
   checkScenario,
   loadPeople,
