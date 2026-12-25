@@ -48,6 +48,16 @@ const page = await context.newPage();
 const shot = (name: string) =>
   page.screenshot({ path: join(OUT, `${name}.png`) });
 const pause = (ms: number) => page.waitForTimeout(ms);
+/** 見出しが画面の上に来るまで、録画で目で追えるようになめらかにスクロールする */
+async function scrollToHeading(name: RegExp | string) {
+  await page.getByRole("heading", { name }).evaluate((el) =>
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + window.scrollY - 24,
+      behavior: "smooth",
+    }),
+  );
+  await pause(1200);
+}
 
 await page.goto(`http://localhost:${process.env.PORT ?? "3000"}/`);
 await page.getByRole("heading", { level: 1 }).waitFor();
@@ -78,12 +88,7 @@ await page
 await pause(1500);
 await shot("04-review");
 // ToDoの一覧（未定の札）が見える位置までスクロールして撮る
-await page.getByRole("heading", { name: /^ToDo（/ }).evaluate((el) =>
-  window.scrollTo({
-    top: el.getBoundingClientRect().top + window.scrollY - 24,
-  }),
-);
-await pause(800);
+await scrollToHeading(/^ToDo（/);
 await shot("04b-review-todos");
 
 // 未定のものを1つ直す（札が消え、右の欄の件数が変わるところを見せる）。担当者が未定ならメンバーを選び、なければ期限を入れる
@@ -108,6 +113,11 @@ if (await undecidedAssignee.count()) {
 }
 await pause(1500);
 await shot("05-review-edited");
+
+// できあがった議事録（Googleドキュメントに保存する内容）を見せる
+await scrollToHeading("Googleドキュメントに保存する議事録");
+await pause(1800);
+await shot("05b-review-preview");
 
 if (REVIEW_ONLY) {
   await context.close();
