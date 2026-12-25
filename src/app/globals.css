@@ -1,40 +1,93 @@
 @import "tailwindcss" source("../"); /* src/だけを調べる。ないと、docs/のルールに書いた例までCSSになる */
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* 暗い配色は用意しない。この行がないと、OSが暗い設定のときに、shadcn/uiの部品のdark:の指定が効いてしまう */
+@custom-variant dark (&:is(.dark *));
 
 /*
- * テーマは「AIの下書きに、人が朱を入れて確定する」
+ * テーマは「AIの下書きに、人が朱を入れて確定する」。色の名前はshadcn/uiに合わせる
  * - background：少し黄みのある白（議事録の用紙）。foreground：墨に近い文字の色
  * - primary：操作の色（深い緑）。accentは選択中や薄い塗り
- * - warning：朱。未定・要確認の印と、エラーの枠にだけ使う
+ * - warning：朱。未定・要確認の印にだけ使う
  */
-@theme {
-  --color-background: #f4f3ee;
-  --color-foreground: #1d232b;
-  --color-card: #ffffff;
-  --color-muted: #ebe5d6;
-  --color-muted-foreground: #545e6a;
-  --color-border: #d8d5cb;
-  /* 入力欄やボタンの枠など、境目をはっきり見せる線 */
-  --color-input: #b9b5a8;
-  --color-primary: #1e5b52;
-  --color-primary-foreground: #ffffff;
-  --color-primary-strong: #164740;
-  --color-accent: #e1ece8;
-  --color-warning: #d0532f;
+:root {
+  --background: #f4f3ee;
+  --foreground: #1d232b;
+  --card: #ffffff;
+  --card-foreground: #1d232b;
+  --popover: #ffffff;
+  --popover-foreground: #1d232b;
+  --primary: #1e5b52;
+  --primary-foreground: #ffffff;
+  --secondary: #e1ece8;
+  --secondary-foreground: #164740;
+  --muted: #ebe5d6;
+  --muted-foreground: #545e6a;
+  --accent: #e1ece8;
+  --accent-foreground: #164740;
+  --destructive: #a63a1b;
+  --warning: #d0532f;
   /* 朱の文字は、白地で読みやすいよう濃くする */
-  --color-warning-foreground: #a63a1b;
-  --color-warning-muted: #fbe9e2;
-  --color-destructive: #a63a1b;
+  --warning-foreground: #a63a1b;
+  --warning-muted: #fbe9e2;
+  --border: #d8d5cb;
+  /* 入力欄の枠など、境目をはっきり見せる線 */
+  --input: #b9b5a8;
+  /* フォーカスの線。部品が半透明（50%）で使うので、薄まっても背景との差が3:1以上になる濃さにする */
+  --ring: #0c2b26;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme {
+  --color-primary-strong: #164740;
 
   --font-sans: var(--font-biz-ud), "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-heading: var(--font-sans);
+  /* BIZ UDPゴシックは400と700しかない。500のままだと、ラベルやボタンの文字が細くなる */
+  --font-weight-medium: 700;
 
   --text-base: 0.9375rem; /* 15px */
   --text-base--line-height: 1.625;
 }
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+
   body {
-    background: var(--color-background);
-    color: var(--color-foreground);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
@@ -47,7 +100,7 @@
 
   /* キーボードで操作したとき、どこにいるかがわかるようにする */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 
