@@ -3,6 +3,7 @@
 //   2. vttのファイルを、HTTPリクエストでファイルのURLから読めるか（文書抽出はZoomの形式を読み違えるため）
 //   3. 文書抽出で、txt・md・docx・pdfの文字を取り出せるか
 //   4. IF/ELSEで、ファイルの種類（type）と拡張子（extension）を見て分けられるか
+import { FILE_KINDS } from "@/lib/file-formats";
 import { Graph, workflowDsl } from "@/dify/graph";
 import {
   aggregator,
@@ -31,7 +32,7 @@ export function buildProbe() {
         label: "会議のファイル",
         type: "file",
         required: true,
-        allowed_file_types: ["audio", "document"],
+        allowed_file_types: [...FILE_KINDS],
       },
     ]),
   );

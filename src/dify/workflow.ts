@@ -4,7 +4,8 @@
 //   3. 会議の種類を判定し、種類ごとのテンプレートを選ぶ
 //   4. 議事録とToDoを、2つのLLMで同時に作る
 //   5. コードノードで1つの議事録にまとめ、JSONで返す（書き込みは、人が確認したあとにNext.jsからGASで行う）
-import { meetingTypeSchema } from "@/schemas/minutes";
+import { FILE_KINDS } from "@/lib/file-formats";
+import { meetingTypeSchema, ownerSideSchema } from "@/schemas/minutes";
 import { Graph, workflowDsl } from "@/dify/graph";
 import {
   aggregator,
@@ -61,10 +62,10 @@ export const TODOS_SCHEMA = schema.object({
         "期限について会話で言われたままの言葉。なければ空文字",
       ),
       topic: schema.string("関連する議題"),
-      owner_side: schema.string("自社の作業か、お客さんの作業か", [
-        "自社",
-        "先方",
-      ]),
+      owner_side: schema.string(
+        "自社の作業か、お客さんの作業か",
+        ownerSideSchema.options,
+      ),
     }),
   },
 });
@@ -96,7 +97,7 @@ export function buildWorkflow() {
         label: "会議のファイル",
         type: "file",
         required: true,
-        allowed_file_types: ["audio", "document"],
+        allowed_file_types: [...FILE_KINDS],
       },
       // 「名前（呼ばれ方）」を1行に1人。担当者の名前をそろえるのに使う
       {

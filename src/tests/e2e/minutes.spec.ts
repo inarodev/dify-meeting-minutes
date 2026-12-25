@@ -44,7 +44,7 @@ test.describe("ファイルを選ぶ", () => {
       buffer: Buffer.from("WEBVTT"),
     });
     await expect(page.getByText("zoom.vtt")).toBeVisible();
-    await expect(page.getByText("字幕（Zoom・Teams）")).toBeVisible();
+    await expect(page.getByText(/^字幕・/)).toBeVisible();
     await expect(
       page.getByRole("button", { name: "議事録を作る" }),
     ).toBeEnabled();

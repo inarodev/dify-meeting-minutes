@@ -9,7 +9,8 @@ import { Notice } from "@/components/ui/notice";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { TextField } from "@/components/ui/text-field";
 import { DATE_MAX, DATE_MIN } from "@/lib/dates";
-import { checkUpload } from "@/lib/upload-check";
+import { extensionsOf, FORMAT_GROUPS } from "@/lib/file-formats";
+import { checkUpload, MAX_BYTES, mb } from "@/lib/upload-check";
 import type { RegisterOptions } from "@/schemas/minutes";
 
 export type UploadInput = {
@@ -28,10 +29,14 @@ type Props = {
 };
 
 const FORMATS_HELP = [
-  { term: "音声", detail: "mp3・m4a・wav（50MBまで）" },
-  { term: "テキスト", detail: "txt・md" },
-  { term: "文書", detail: "Word（docx）・PDF（文字を選択できるもの）" },
-  { term: "字幕", detail: "vtt（ZoomやTeamsの文字起こし）" },
+  ...FORMAT_GROUPS.map((g) => {
+    const exts = extensionsOf(g).join("・");
+    return { term: g.label, detail: g.note ? `${exts}（${g.note}）` : exts };
+  }),
+  {
+    term: "サイズ",
+    detail: `音声は${mb(MAX_BYTES.audio)}、ほかは${mb(MAX_BYTES.document)}まで`,
+  },
 ];
 
 export function UploadStep({
