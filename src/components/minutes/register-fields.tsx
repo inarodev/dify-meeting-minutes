@@ -46,7 +46,7 @@ export function RegisterFields({
         <Button
           type="submit"
           size="lg"
-          className="h-auto min-h-10 px-3 py-2 whitespace-normal"
+          className="h-auto min-h-10 shrink px-3 py-1.5 whitespace-normal"
           disabled={!gasReady || isPending}
         >
           {isPending

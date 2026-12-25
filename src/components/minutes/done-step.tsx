@@ -46,41 +46,43 @@ export function DoneStep({ title, result, options, onNext }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col items-start gap-2">
-        <Badge variant="success">登録済み</Badge>
-        <PageHeading title={title} />
-      </div>
-      <div className="flex flex-col gap-4">
-        <RowCard>
-          {links.map(({ href, label, note }) => (
-            <li
-              key={label}
-              className="flex items-center justify-between gap-4 py-4"
-            >
-              <div>
-                <p className="text-base font-semibold">{label}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {note}
-                </p>
-              </div>
-              <ExternalLink
-                href={href}
-                srLabel={label}
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "no-underline",
-                )}
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col items-start gap-2">
+          <Badge variant="success">登録済み</Badge>
+          <PageHeading title={title} />
+        </div>
+        <div className="flex flex-col gap-4">
+          <RowCard>
+            {links.map(({ href, label, note }) => (
+              <li
+                key={label}
+                className="flex items-center justify-between gap-4 py-4"
               >
-                開く
-                <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
-              </ExternalLink>
-            </li>
-          ))}
-        </RowCard>
-        <DescriptionList items={actions} className="tabular-nums" />
-        <p className="text-sm text-muted-foreground">
-          担当者か期限が未定のToDoは、タスク表で決めた時点でカレンダー登録・通知します
-        </p>
+                <div>
+                  <p className="text-base font-semibold">{label}</p>
+                  <p className="text-sm text-muted-foreground tabular-nums">
+                    {note}
+                  </p>
+                </div>
+                <ExternalLink
+                  href={href}
+                  srLabel={label}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "no-underline",
+                  )}
+                >
+                  開く
+                  <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
+                </ExternalLink>
+              </li>
+            ))}
+          </RowCard>
+          <DescriptionList items={actions} className="tabular-nums" />
+          <p className="text-sm text-muted-foreground">
+            担当者か期限が未定のToDoは、タスク表で決めた時点でカレンダー登録・通知します
+          </p>
+        </div>
       </div>
       <div className="flex flex-wrap gap-3">
         <Button size="lg" onClick={onNext}>

@@ -18,10 +18,11 @@ export function MeetingFields({
 }: Props) {
   return (
     <Card>
-      <CardContent className="grid gap-4 md:grid-cols-2">
+      {/* 2列の画面ではカードの幅が狭くなるので、画面の幅でなくカードの幅で列の数を決める */}
+      <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
         <TextField
           label="会議名"
-          className="md:col-span-2"
+          className="col-span-full"
           value={draft.title}
           onChange={(e) => onChange({ ...draft, title: e.target.value })}
           error={fieldErrors["draft.title"]}
@@ -48,7 +49,7 @@ export function MeetingFields({
           }}
         />
         {meetingTypeReason && (
-          <p className="text-muted-foreground md:col-span-2">
+          <p className="col-span-full text-muted-foreground">
             AIの判定の理由：{meetingTypeReason}
           </p>
         )}

@@ -3,6 +3,10 @@
 /* shadcn/uiの部品にあるdark:を、OSの設定で効かせない（ダークモードは作っていない） */
 @custom-variant dark (&:is(.dark *));
 
+/* shadcn/uiの部品のdata-horizontal:を、Base UIが付ける属性に読み替える。ないと、Separatorの太さが0になる */
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
 /*
  * このアプリの色。決め方はdocs/design.md。テーマは「AIの下書きに、人が朱を入れて確定する」
  * - background：少し黄みのある白（議事録の用紙）。foreground：墨に近い文字の色
